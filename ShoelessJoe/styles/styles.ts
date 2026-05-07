@@ -9,10 +9,7 @@ export const globalStyles = StyleSheet.create({
     alignItems: "center", // Center content horizontally
     justifyContent: "center", // Center content vertically
     elevation: 3, // Shadow for Android
-    shadowColor: "#000", // Shadow for iOS
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    boxShadow: "0px 2px 3.84px rgba(0, 0, 0, 0.25)",
     marginTop: 30,
     padding: 10,
   },
