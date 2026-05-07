@@ -44,5 +44,23 @@
       "typedRoutes": true,
       "reactCompiler": true
     }
+  },
+  "emptyString": "",
+  "dataValidation": {
+    "requiredMessage": " is a required field."
+  },
+  "register": {
+    "title": "Register",
+    "fields": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email Address",
+      "phoneNumber": "Phone Number",
+      "password": "Password",
+      "confirmPassword": "Confirm Password"
+    }
+  },
+  "login": {
+    "title": "Login"
   }
 }
