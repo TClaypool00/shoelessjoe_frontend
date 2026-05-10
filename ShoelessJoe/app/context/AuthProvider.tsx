@@ -2,13 +2,20 @@ import { getItem, removeItem, saveItem } from "@/helpers/axiosHelper";
 import { AuthUserModel } from "@/models/AuthUserModel";
 import { UserModel } from "@/models/UserModel";
 import {
-    FC,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
+} from "@react-navigation/native";
+import {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from "react";
+import { useColorScheme } from "react-native";
+import values from "../../app.json";
 import AuthContext, { Props } from "./AuthContext";
 
 export const useAuth = () => {
@@ -26,6 +33,9 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUserModel | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [errors, setErrors] = useState<string[] | null>(null);
+  const [okMessage, setOkMessage] = useState(values.emptyString);
+  const colorScheme = useColorScheme();
 
   useEffect(() => {
     const token = getItem("token");
@@ -55,10 +65,26 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
     await removeItem("refreshToken");
   }, []);
   const value = useMemo(
-    () => ({ token, refreshToken, user, login, logout }),
-    [token, refreshToken, user, login, logout],
+    () => ({
+      token,
+      refreshToken,
+      user,
+      login,
+      logout,
+      errors,
+      setErrors,
+      okMessage,
+      setOkMessage,
+    }),
+    [token, refreshToken, user, login, logout, errors, okMessage],
   );
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        {children}
+      </ThemeProvider>
+    </AuthContext.Provider>
+  );
 };
 
 export default AuthProvider;
