@@ -1,22 +1,26 @@
 import ErrorMessage from "@/components/ErrorMessage";
 import RequiredStar from "@/components/RequiredStar";
 import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
 import ThemedTextInput from "@/components/ThemedTextInput";
+import ThemedView from "@/components/ThemedView";
+import { scrollTo } from "@/helpers/componentHelper";
+import {
+  EMAIL_REGEX,
+  PASSWORD_REGEX,
+  PHONE_REGEX,
+} from "@/helpers/regularExpression";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
+import { LoginModel } from "@/models/LoginModel";
+import { createAsync, loginAsync } from "@/services/UserService";
 import { globalStyles } from "@/styles/styles";
+import { BaseElementProps } from "@/types/BaseElementProps";
+import { AxiosError } from "axios";
+import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet } from "react-native";
 import values from "../../app.json";
 import Button from "../../components/Button";
-
-function onLoginSubmit(data: any) {
-  console.log(data);
-}
-
-function onRegisterSubmit(data: any) {
-  console.log(data);
-}
+import { useAuth } from "../context/AuthProvider";
 
 type LoginFormData = {
   email: string;
@@ -32,31 +36,84 @@ type RegisterFormData = {
   confirmPassword: string;
 };
 
-export default function RegisterScreen() {
+export default function RegisterScreen({
+  setErrors,
+  setOKMessage,
+  errorMessageElement,
+}: BaseElementProps) {
+  const scrollViewRef = useRef<ScrollView | null>(null);
+  const { login } = useAuth();
+
   const {
-    handleSubmit: handleSubmitA,
-    control: controlA,
-    formState: { errors: errorsA },
+    handleSubmit: handleLoginSubmit,
+    control: loginControl,
+    setValue: setLoginValues,
+    formState: { errors: loginErrors },
   } = useForm<LoginFormData>();
 
   const {
-    handleSubmit: handleSubmitB,
-    control: controlB,
-    formState: { errors: errorsB },
+    handleSubmit: handleRegisterSubmit,
+    control: registerControl,
+    getValues: getRegisterValues,
+    reset: registerReset,
+    formState: { errors: registerErrors },
   } = useForm<RegisterFormData>();
 
+  async function onLoginSubmit(data: LoginModel): Promise<void> {
+    try {
+      const response = await loginAsync(data);
+
+      login(response);
+    } catch (e) {
+      const error = e as AxiosError;
+    }
+  }
+
+  async function onRegisterSubmit(data: any): Promise<void> {
+    if (!setErrors) {
+      return;
+    }
+
+    try {
+      if (!setOKMessage) {
+        return;
+      }
+
+      setOKMessage(values.emptyString);
+
+      const response = await createAsync(data);
+
+      setLoginValues("email", getRegisterValues("email"));
+      registerReset();
+
+      if (response.message) {
+        setOKMessage(response.message);
+      }
+
+      scrollTo(scrollViewRef);
+    } catch (e) {
+      const axiosError = e as AxiosError;
+
+      setErrors([String(axiosError.response?.data)]);
+      scrollTo(scrollViewRef);
+
+      // console.log(axiosError.response);
+    }
+  }
+
   return (
-    <ScrollView style={registerStyles.view}>
+    <ScrollView ref={scrollViewRef} style={registerStyles.view}>
+      {errorMessageElement}
       <ThemedView>
         <ThemedText type="title" style={globalStyles.h1}>
           {values.login.title}
         </ThemedText>
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.email}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlA}
+          control={loginControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -70,16 +127,23 @@ export default function RegisterScreen() {
           name="email"
           rules={{
             required: valueIsRequiredMessage(values.register.fields.email),
+            maxLength: values.dataValidation.maxLength,
+            pattern: {
+              value: EMAIL_REGEX,
+              message: values.register.dataValidation.invalidEmailAddress,
+            },
           }}
         />
-        {errorsA.email && <ErrorMessage message={errorsA.email.message} />}
+        {loginErrors.email && (
+          <ErrorMessage message={loginErrors.email.message} />
+        )}
 
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.password}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlA}
+          control={loginControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -97,27 +161,26 @@ export default function RegisterScreen() {
           }}
         />
 
-        {errorsA.password && (
-          <ErrorMessage message={errorsA.password.message} />
+        {loginErrors.password && (
+          <ErrorMessage message={loginErrors.password.message} />
         )}
 
         <Button
           buttonText={values.login.title}
           buttonStyles={globalStyles.button}
-          onPress={handleSubmitA(onLoginSubmit)}
+          onPress={handleLoginSubmit(onLoginSubmit)}
         />
       </ThemedView>
-
       <ThemedView style={registerStyles.registerContainer}>
         <ThemedText type="title" style={globalStyles.h1}>
           {values.register.title}
         </ThemedText>
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.firstName}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlB}
+          control={registerControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -131,18 +194,19 @@ export default function RegisterScreen() {
           name="firstName"
           rules={{
             required: valueIsRequiredMessage(values.register.fields.firstName),
+            maxLength: values.dataValidation.maxLength,
           }}
         />
-        {errorsB.firstName && (
-          <ErrorMessage message={errorsB.firstName.message} />
+        {registerErrors.firstName && (
+          <ErrorMessage message={registerErrors.firstName.message} />
         )}
 
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.lastName}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlB}
+          control={registerControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -156,18 +220,19 @@ export default function RegisterScreen() {
           name="lastName"
           rules={{
             required: valueIsRequiredMessage(values.register.fields.lastName),
+            maxLength: values.dataValidation.maxLength,
           }}
         />
-        {errorsB.lastName && (
-          <ErrorMessage message={errorsB.lastName.message} />
+        {registerErrors.lastName && (
+          <ErrorMessage message={registerErrors.lastName.message} />
         )}
 
-        <ThemedText>
-          {values.register.fields.lastName}
+        <ThemedText style={globalStyles.text}>
+          {values.register.fields.email}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlB}
+          control={registerControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -181,17 +246,23 @@ export default function RegisterScreen() {
           name="email"
           rules={{
             required: valueIsRequiredMessage(values.register.fields.email),
+            pattern: {
+              value: EMAIL_REGEX,
+              message: values.register.dataValidation.invalidEmailAddress,
+            },
           }}
         />
 
-        {errorsB.email && <ErrorMessage message={errorsB.email.message} />}
+        {registerErrors.email && (
+          <ErrorMessage message={registerErrors.email.message} />
+        )}
 
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.phoneNumber}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlB}
+          control={registerControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -207,19 +278,23 @@ export default function RegisterScreen() {
             required: valueIsRequiredMessage(
               values.register.fields.phoneNumber,
             ),
+            pattern: {
+              value: PHONE_REGEX,
+              message: values.register.dataValidation.invalidPhoneNumber,
+            },
           }}
         />
 
-        {errorsB.phoneNumber && (
-          <ErrorMessage message={errorsB.phoneNumber.message} />
+        {registerErrors.phoneNumber && (
+          <ErrorMessage message={registerErrors.phoneNumber.message} />
         )}
 
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.password}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlB}
+          control={registerControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -234,19 +309,23 @@ export default function RegisterScreen() {
           name="password"
           rules={{
             required: valueIsRequiredMessage(values.register.fields.password),
+            pattern: {
+              value: PASSWORD_REGEX,
+              message: values.register.dataValidation.passwordInvalid,
+            },
           }}
         />
 
-        {errorsB.password && (
-          <ErrorMessage message={errorsB.password.message} />
+        {registerErrors.password && (
+          <ErrorMessage message={registerErrors.password.message} />
         )}
 
-        <ThemedText>
+        <ThemedText style={globalStyles.text}>
           {values.register.fields.confirmPassword}
           <RequiredStar />
         </ThemedText>
         <Controller
-          control={controlB}
+          control={registerControl}
           defaultValue={values.emptyString}
           render={({ field: { onChange, onBlur, value } }) => (
             <ThemedTextInput
@@ -263,17 +342,20 @@ export default function RegisterScreen() {
             required: valueIsRequiredMessage(
               values.register.fields.confirmPassword,
             ),
+            validate: (value) =>
+              value === getRegisterValues("password") ||
+              values.register.dataValidation.passwordsNotMatch,
           }}
         />
 
-        {errorsB.confirmPassword && (
-          <ErrorMessage message={errorsB.confirmPassword.message} />
+        {registerErrors.confirmPassword && (
+          <ErrorMessage message={registerErrors.confirmPassword.message} />
         )}
 
         <Button
           buttonText={values.register.title}
           buttonStyles={globalStyles.button}
-          onPress={handleSubmitB(onRegisterSubmit)}
+          onPress={handleRegisterSubmit(onRegisterSubmit)}
         />
       </ThemedView>
     </ScrollView>

@@ -38,7 +38,8 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -47,7 +48,8 @@
   },
   "emptyString": "",
   "dataValidation": {
-    "requiredMessage": " is a required field."
+    "requiredMessage": " is a required field.",
+    "maxLength": 255
   },
   "register": {
     "title": "Register",
@@ -58,6 +60,12 @@
       "phoneNumber": "Phone Number",
       "password": "Password",
       "confirmPassword": "Confirm Password"
+    },
+    "dataValidation": {
+      "invalidEmailAddress": "Email address is invalid.",
+      "invalidPhoneNumber": "Phone number is invalid.",
+      "passwordsNotMatch": "Passwords do not match.",
+      "passwordInvalid": "Password does not meet the requirements"
     }
   },
   "login": {
