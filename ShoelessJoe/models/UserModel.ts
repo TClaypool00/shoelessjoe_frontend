@@ -11,5 +11,14 @@ interface UserModel
   phoneNumber: string | null;
 }
 
+export function isUserModel(object: any): object is UserModel {
+  return (
+    object !== null &&
+    typeof object === "object" &&
+    (typeof object.firstName === "string" || object.firstName === null) &&
+    (typeof object.userId === "number" || object.userId === null)
+  );
+}
+
 export type { UserModel };
 
