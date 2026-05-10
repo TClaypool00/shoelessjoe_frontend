@@ -7,6 +7,10 @@ interface UserContextType {
   refreshToken: string | null;
   login: (model: UserModel) => void;
   logout: () => void;
+  errors: string[] | null;
+  setErrors: React.Dispatch<React.SetStateAction<string[] | null>>;
+  okMessage: string;
+  setOkMessage: React.Dispatch<React.SetStateAction<string>>;
 }
 export type { UserContextType };
 
