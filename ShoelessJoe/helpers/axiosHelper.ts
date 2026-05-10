@@ -1,5 +1,5 @@
 import { CONFIG } from "@/config";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
@@ -64,6 +64,27 @@ export async function removeItem(key: string): Promise<void> {
   } else {
     await SecureStore.deleteItemAsync(key);
   }
+}
+
+export function getErrors(error: AxiosError<unknown, any>): string[] {
+  const errorList: string[] = [];
+
+  if (
+    Array.isArray(error.response?.data) &&
+    error.response.data.every((item) => typeof item === "string")
+  ) {
+    const data = error.response.data;
+
+    for (const item of data) {
+      errorList.push(item);
+    }
+  } else if (typeof error.response?.data === "string") {
+    errorList.push(error.response.data);
+  } else {
+    throw new TypeError("Error Type has not been checked");
+  }
+
+  return errorList;
 }
 
 export default api;
