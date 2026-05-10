@@ -1,8 +1,11 @@
+import ErrorList from "@/components/ErrorList";
 import ErrorMessage from "@/components/ErrorMessage";
+import OKMessage from "@/components/OKMessage";
 import RequiredStar from "@/components/RequiredStar";
 import { ThemedText } from "@/components/themed-text";
 import ThemedTextInput from "@/components/ThemedTextInput";
 import ThemedView from "@/components/ThemedView";
+import { getErrors } from "@/helpers/axiosHelper";
 import { scrollTo } from "@/helpers/componentHelper";
 import {
   EMAIL_REGEX,
@@ -11,10 +14,9 @@ import {
 } from "@/helpers/regularExpression";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { LoginModel } from "@/models/LoginModel";
+import { isUserModel } from "@/models/UserModel";
 import { createAsync, loginAsync } from "@/services/UserService";
 import { globalStyles } from "@/styles/styles";
-import { BaseElementProps } from "@/types/BaseElementProps";
-import { AxiosError } from "axios";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet } from "react-native";
@@ -36,13 +38,9 @@ type RegisterFormData = {
   confirmPassword: string;
 };
 
-export default function RegisterScreen({
-  setErrors,
-  setOKMessage,
-  errorMessageElement,
-}: BaseElementProps) {
+export default function RegisterScreen() {
   const scrollViewRef = useRef<ScrollView | null>(null);
-  const { login } = useAuth();
+  const { login, setErrors, setOkMessage, okMessage, errors } = useAuth();
 
   const {
     handleSubmit: handleLoginSubmit,
@@ -60,50 +58,48 @@ export default function RegisterScreen({
   } = useForm<RegisterFormData>();
 
   async function onLoginSubmit(data: LoginModel): Promise<void> {
-    try {
-      const response = await loginAsync(data);
+    setErrors([]);
 
+    const response = await loginAsync(data);
+
+    if (isUserModel(response)) {
       login(response);
-    } catch (e) {
-      const error = e as AxiosError;
+    } else {
+      const errorList = getErrors(response);
+      setErrors(errorList);
     }
   }
 
   async function onRegisterSubmit(data: any): Promise<void> {
-    if (!setErrors) {
+    if (!setOkMessage) {
       return;
     }
 
-    try {
-      if (!setOKMessage) {
-        return;
-      }
+    setOkMessage(values.emptyString);
+    setErrors([]);
 
-      setOKMessage(values.emptyString);
+    const response = await createAsync(data);
 
-      const response = await createAsync(data);
-
+    if (isUserModel(response)) {
       setLoginValues("email", getRegisterValues("email"));
       registerReset();
 
       if (response.message) {
-        setOKMessage(response.message);
+        setOkMessage(response.message);
       }
 
       scrollTo(scrollViewRef);
-    } catch (e) {
-      const axiosError = e as AxiosError;
-
-      setErrors([String(axiosError.response?.data)]);
+    } else {
+      const errors = getErrors(response);
+      setErrors(errors);
       scrollTo(scrollViewRef);
-
-      // console.log(axiosError.response);
     }
   }
 
   return (
-    <ScrollView ref={scrollViewRef} style={registerStyles.view}>
-      {errorMessageElement}
+    <ScrollView>
+      <ErrorList errors={errors} />
+      <OKMessage message={okMessage} />
       <ThemedView>
         <ThemedText type="title" style={globalStyles.h1}>
           {values.login.title}
