@@ -34,4 +34,7 @@ export const globalStyles = StyleSheet.create({
   text: {
     marginHorizontal: 10,
   },
+  cotainer: {
+    marginHorizontal: 20,
+  },
 });

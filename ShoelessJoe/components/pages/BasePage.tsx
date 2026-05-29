@@ -1,6 +1,6 @@
 import { useAuth } from "@/app/context/AuthProvider";
 import { globalStyles } from "@/styles/styles";
-import { ScrollView } from "react-native";
+import { ScrollView, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorList from "../ErrorList";
 import OKMessage from "../OKMessage";
@@ -10,13 +10,19 @@ interface BasePageProps {
   readonly header: string;
   readonly children?: React.ReactNode;
   readonly scrollViewRef?: React.RefObject<ScrollView | null>;
+  readonly style?: StyleProp<ViewStyle>;
 }
 
-const BasePage = ({ header, children, scrollViewRef }: BasePageProps) => {
+const BasePage = ({
+  header,
+  children,
+  scrollViewRef,
+  style,
+}: BasePageProps) => {
   const { errors, okMessage } = useAuth();
 
   return (
-    <ScrollView>
+    <ScrollView style={[style, globalStyles.cotainer]} ref={scrollViewRef}>
       <SafeAreaView>
         <ErrorList errors={errors} />
         <OKMessage message={okMessage} />
