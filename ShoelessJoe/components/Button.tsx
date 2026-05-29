@@ -1,9 +1,10 @@
+import { globalStyles } from "@/styles/styles";
 import {
-    GestureResponderEvent,
-    StyleProp,
-    TextStyle,
-    TouchableOpacity,
-    ViewStyle,
+  GestureResponderEvent,
+  StyleProp,
+  TextStyle,
+  TouchableOpacity,
+  ViewStyle,
 } from "react-native";
 import { ThemedText } from "./themed-text";
 
@@ -21,7 +22,10 @@ function Button({
   buttonTextStyles,
 }: ButtonProps) {
   return (
-    <TouchableOpacity onPress={onPress} style={buttonStyles}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={[buttonStyles, globalStyles.button]}
+    >
       <ThemedText style={buttonTextStyles}>{buttonText}</ThemedText>
     </TouchableOpacity>
   );
