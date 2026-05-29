@@ -1,6 +1,6 @@
 interface BaseModel {
-  isActive: boolean | null;
-  dateCreated: Date | null;
+  isActive?: boolean;
+  dateCreated?: Date;
 }
 
 export type { BaseModel };

@@ -1,5 +1,5 @@
 interface MessageModel {
-  message: string | null;
+  message?: string;
 }
 
 export type { MessageModel };
