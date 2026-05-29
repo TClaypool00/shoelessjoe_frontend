@@ -21,7 +21,6 @@ export default function CreateScreen() {
   const {
     control,
     setValue,
-    register,
     watch,
     handleSubmit,
     formState: { errors },
