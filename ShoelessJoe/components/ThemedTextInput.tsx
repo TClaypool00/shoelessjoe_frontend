@@ -1,13 +1,22 @@
 import { Noop } from "react-hook-form";
-import { StyleProp, TextInput, useColorScheme } from "react-native";
+import {
+  InputModeOptions,
+  StyleProp,
+  TextInput,
+  useColorScheme,
+} from "react-native";
 
-interface ThemedTextInputProps {
+interface ThemedTextInputProps extends InputModeProps {
   readonly placeHolderValue: string;
   readonly styles?: StyleProp<any>;
-  readonly value?: string;
+  readonly value?: any;
   readonly onBlur?: Noop;
   readonly secureTextEntry?: boolean;
   readonly onChange?: (...event: any[]) => void;
+}
+
+interface InputModeProps {
+  readonly inputMode?: InputModeOptions;
 }
 
 function ThemedTextInput({
@@ -17,6 +26,7 @@ function ThemedTextInput({
   onBlur,
   onChange,
   secureTextEntry,
+  inputMode = "text",
 }: ThemedTextInputProps) {
   const isDarkMode: boolean = useColorScheme() === "dark";
 
@@ -29,6 +39,7 @@ function ThemedTextInput({
       onChangeText={onChange ? (value) => onChange(value) : undefined}
       value={value}
       secureTextEntry={secureTextEntry}
+      inputMode={inputMode}
       style={[
         styles,
         {
@@ -41,3 +52,6 @@ function ThemedTextInput({
 }
 
 export default ThemedTextInput;
+
+export type { InputModeProps, ThemedTextInputProps };
+
