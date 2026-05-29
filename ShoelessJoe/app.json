@@ -68,6 +68,28 @@
       "passwordInvalid": "Password does not meet the requirements"
     }
   },
+  "shoeCollection": {
+    "fields": {
+      "nickName": "Nickname",
+      "model": "Model",
+      "manufacturer": "Manufacturer"
+    }
+  },
+  "shoe": {
+    "fields": {
+      "size": "Size",
+      "nickName": "Nickname",
+      "footOption": "Foot Option",
+      "shoeCollection": "Shoe Collectino"
+    }
+  },
+  "file": {
+    "fields": {
+      "file": "File",
+      "description": "Description",
+      "isPrimaryPhoto": "Primary Photo"
+    }
+  },
   "login": {
     "title": "Login"
   }
