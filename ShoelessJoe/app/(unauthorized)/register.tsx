@@ -6,6 +6,7 @@ import ThemedTextInput from "@/components/ThemedTextInput";
 import ThemedView from "@/components/ThemedView";
 import { getErrors } from "@/helpers/axiosHelper";
 import { scrollTo } from "@/helpers/componentHelper";
+import { isMobile, isTablet } from "@/helpers/demisionHelper";
 import {
   EMAIL_REGEX,
   PASSWORD_REGEX,
@@ -18,7 +19,7 @@ import { createAsync, loginAsync } from "@/services/UserService";
 import { globalStyles } from "@/styles/styles";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import values from "../../app.json";
 import Button from "../../components/Button";
 import { useAuth } from "../context/AuthProvider";
@@ -40,6 +41,7 @@ type RegisterFormData = {
 export default function RegisterScreen() {
   const scrollViewRef = useRef<ScrollView | null>(null);
   const { login, setErrors, setOkMessage } = useAuth();
+  const { width } = useWindowDimensions();
 
   const {
     handleSubmit: handleLoginSubmit,
@@ -95,267 +97,289 @@ export default function RegisterScreen() {
     }
   }
 
+  const registerStyles = StyleSheet.create({
+    registerContainer: {
+      paddingTop: isMobile(width) ? 60 : 0,
+      paddingBottom: isMobile(width) ? 20 : 0,
+    },
+    registerDivs: {
+      paddingHorizontal: isTablet(width) ? 20 : 100,
+    },
+  });
+
   return (
-    <BasePage header={values.login.title}>
-      <ThemedText style={globalStyles.text}>
-        {values.register.fields.email}
-        <RequiredStar />
-      </ThemedText>
-      <Controller
-        control={loginControl}
-        defaultValue={values.emptyString}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <ThemedTextInput
-            placeHolderValue={values.register.fields.email}
-            styles={globalStyles.input}
-            onBlur={onBlur}
-            value={value}
-            onChange={onChange}
+    <BasePage>
+      <ThemedView style={isMobile(width) ? null : globalStyles.pageContainer}>
+        <ThemedView
+          style={
+            isMobile(width)
+              ? null
+              : [globalStyles.centeredDivs, registerStyles.registerDivs]
+          }
+        >
+          <ThemedText type="title" style={globalStyles.h1}>
+            {values.login.title}
+          </ThemedText>
+          <ThemedText>
+            {values.register.fields.email}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={loginControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.email}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+              />
+            )}
+            name="email"
+            rules={{
+              required: valueIsRequiredMessage(values.register.fields.email),
+              maxLength: values.dataValidation.maxLength,
+              pattern: {
+                value: EMAIL_REGEX,
+                message: values.register.dataValidation.invalidEmailAddress,
+              },
+            }}
           />
-        )}
-        name="email"
-        rules={{
-          required: valueIsRequiredMessage(values.register.fields.email),
-          maxLength: values.dataValidation.maxLength,
-          pattern: {
-            value: EMAIL_REGEX,
-            message: values.register.dataValidation.invalidEmailAddress,
-          },
-        }}
-      />
-      {loginErrors.email && (
-        <ErrorMessage message={loginErrors.email.message} />
-      )}
+          {loginErrors.email && (
+            <ErrorMessage message={loginErrors.email.message} />
+          )}
 
-      <ThemedText style={globalStyles.text}>
-        {values.register.fields.password}
-        <RequiredStar />
-      </ThemedText>
-      <Controller
-        control={loginControl}
-        defaultValue={values.emptyString}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <ThemedTextInput
-            placeHolderValue={values.register.fields.password}
-            styles={globalStyles.input}
-            onBlur={onBlur}
-            value={value}
-            secureTextEntry={true}
-            onChange={onChange}
+          <ThemedText>
+            {values.register.fields.password}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={loginControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.password}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                secureTextEntry={true}
+                onChange={onChange}
+              />
+            )}
+            name="password"
+            rules={{
+              required: valueIsRequiredMessage(values.register.fields.password),
+            }}
           />
-        )}
-        name="password"
-        rules={{
-          required: valueIsRequiredMessage(values.register.fields.password),
-        }}
-      />
 
-      {loginErrors.password && (
-        <ErrorMessage message={loginErrors.password.message} />
-      )}
-
-      <Button
-        buttonText={values.login.title}
-        buttonStyles={globalStyles.button}
-        onPress={handleLoginSubmit(onLoginSubmit)}
-      />
-      <ThemedView style={registerStyles.registerContainer}>
-        <ThemedText type="title" style={globalStyles.h1}>
-          {values.register.title}
-        </ThemedText>
-        <ThemedText style={globalStyles.text}>
-          {values.register.fields.firstName}
-          <RequiredStar />
-        </ThemedText>
-        <Controller
-          control={registerControl}
-          defaultValue={values.emptyString}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <ThemedTextInput
-              placeHolderValue={values.register.fields.firstName}
-              styles={globalStyles.input}
-              onBlur={onBlur}
-              value={value}
-              onChange={onChange}
-            />
+          {loginErrors.password && (
+            <ErrorMessage message={loginErrors.password.message} />
           )}
-          name="firstName"
-          rules={{
-            required: valueIsRequiredMessage(values.register.fields.firstName),
-            maxLength: values.dataValidation.maxLength,
-          }}
-        />
-        {registerErrors.firstName && (
-          <ErrorMessage message={registerErrors.firstName.message} />
-        )}
 
-        <ThemedText style={globalStyles.text}>
-          {values.register.fields.lastName}
-          <RequiredStar />
-        </ThemedText>
-        <Controller
-          control={registerControl}
-          defaultValue={values.emptyString}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <ThemedTextInput
-              placeHolderValue={values.register.fields.lastName}
-              styles={globalStyles.input}
-              onBlur={onBlur}
-              value={value}
-              onChange={onChange}
-            />
+          <Button
+            buttonText={values.login.title}
+            buttonStyles={globalStyles.button}
+            onPress={handleLoginSubmit(onLoginSubmit)}
+          />
+        </ThemedView>
+        <ThemedView
+          style={[
+            registerStyles.registerContainer,
+            isMobile(width)
+              ? null
+              : [globalStyles.centeredDivs, registerStyles.registerDivs],
+          ]}
+        >
+          <ThemedText type="title" style={globalStyles.h1}>
+            {values.register.title}
+          </ThemedText>
+          <ThemedText>
+            {values.register.fields.firstName}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={registerControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.firstName}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+              />
+            )}
+            name="firstName"
+            rules={{
+              required: valueIsRequiredMessage(
+                values.register.fields.firstName,
+              ),
+              maxLength: values.dataValidation.maxLength,
+            }}
+          />
+          {registerErrors.firstName && (
+            <ErrorMessage message={registerErrors.firstName.message} />
           )}
-          name="lastName"
-          rules={{
-            required: valueIsRequiredMessage(values.register.fields.lastName),
-            maxLength: values.dataValidation.maxLength,
-          }}
-        />
-        {registerErrors.lastName && (
-          <ErrorMessage message={registerErrors.lastName.message} />
-        )}
 
-        <ThemedText style={globalStyles.text}>
-          {values.register.fields.email}
-          <RequiredStar />
-        </ThemedText>
-        <Controller
-          control={registerControl}
-          defaultValue={values.emptyString}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <ThemedTextInput
-              placeHolderValue={values.register.fields.email}
-              styles={globalStyles.input}
-              onBlur={onBlur}
-              value={value}
-              onChange={onChange}
-            />
+          <ThemedText>
+            {values.register.fields.lastName}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={registerControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.lastName}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+              />
+            )}
+            name="lastName"
+            rules={{
+              required: valueIsRequiredMessage(values.register.fields.lastName),
+              maxLength: values.dataValidation.maxLength,
+            }}
+          />
+          {registerErrors.lastName && (
+            <ErrorMessage message={registerErrors.lastName.message} />
           )}
-          name="email"
-          rules={{
-            required: valueIsRequiredMessage(values.register.fields.email),
-            pattern: {
-              value: EMAIL_REGEX,
-              message: values.register.dataValidation.invalidEmailAddress,
-            },
-          }}
-        />
 
-        {registerErrors.email && (
-          <ErrorMessage message={registerErrors.email.message} />
-        )}
+          <ThemedText>
+            {values.register.fields.email}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={registerControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.email}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+              />
+            )}
+            name="email"
+            rules={{
+              required: valueIsRequiredMessage(values.register.fields.email),
+              pattern: {
+                value: EMAIL_REGEX,
+                message: values.register.dataValidation.invalidEmailAddress,
+              },
+            }}
+          />
 
-        <ThemedText style={globalStyles.text}>
-          {values.register.fields.phoneNumber}
-          <RequiredStar />
-        </ThemedText>
-        <Controller
-          control={registerControl}
-          defaultValue={values.emptyString}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <ThemedTextInput
-              placeHolderValue={values.register.fields.phoneNumber}
-              styles={globalStyles.input}
-              onBlur={onBlur}
-              value={value}
-              onChange={onChange}
-            />
+          {registerErrors.email && (
+            <ErrorMessage message={registerErrors.email.message} />
           )}
-          name="phoneNumber"
-          rules={{
-            required: valueIsRequiredMessage(
-              values.register.fields.phoneNumber,
-            ),
-            pattern: {
-              value: PHONE_REGEX,
-              message: values.register.dataValidation.invalidPhoneNumber,
-            },
-          }}
-        />
 
-        {registerErrors.phoneNumber && (
-          <ErrorMessage message={registerErrors.phoneNumber.message} />
-        )}
+          <ThemedText>
+            {values.register.fields.phoneNumber}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={registerControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.phoneNumber}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+              />
+            )}
+            name="phoneNumber"
+            rules={{
+              required: valueIsRequiredMessage(
+                values.register.fields.phoneNumber,
+              ),
+              pattern: {
+                value: PHONE_REGEX,
+                message: values.register.dataValidation.invalidPhoneNumber,
+              },
+            }}
+          />
 
-        <ThemedText style={globalStyles.text}>
-          {values.register.fields.password}
-          <RequiredStar />
-        </ThemedText>
-        <Controller
-          control={registerControl}
-          defaultValue={values.emptyString}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <ThemedTextInput
-              placeHolderValue={values.register.fields.password}
-              styles={globalStyles.input}
-              onBlur={onBlur}
-              value={value}
-              secureTextEntry={true}
-              onChange={onChange}
-            />
+          {registerErrors.phoneNumber && (
+            <ErrorMessage message={registerErrors.phoneNumber.message} />
           )}
-          name="password"
-          rules={{
-            required: valueIsRequiredMessage(values.register.fields.password),
-            pattern: {
-              value: PASSWORD_REGEX,
-              message: values.register.dataValidation.passwordInvalid,
-            },
-          }}
-        />
 
-        {registerErrors.password && (
-          <ErrorMessage message={registerErrors.password.message} />
-        )}
+          <ThemedText>
+            {values.register.fields.password}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={registerControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.password}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                secureTextEntry={true}
+                onChange={onChange}
+              />
+            )}
+            name="password"
+            rules={{
+              required: valueIsRequiredMessage(values.register.fields.password),
+              pattern: {
+                value: PASSWORD_REGEX,
+                message: values.register.dataValidation.passwordInvalid,
+              },
+            }}
+          />
 
-        <ThemedText style={globalStyles.text}>
-          {values.register.fields.confirmPassword}
-          <RequiredStar />
-        </ThemedText>
-        <Controller
-          control={registerControl}
-          defaultValue={values.emptyString}
-          render={({ field: { onChange, onBlur, value } }) => (
-            <ThemedTextInput
-              placeHolderValue={values.register.fields.confirmPassword}
-              styles={globalStyles.input}
-              onBlur={onBlur}
-              value={value}
-              secureTextEntry={true}
-              onChange={onChange}
-            />
+          {registerErrors.password && (
+            <ErrorMessage message={registerErrors.password.message} />
           )}
-          name="confirmPassword"
-          rules={{
-            required: valueIsRequiredMessage(
-              values.register.fields.confirmPassword,
-            ),
-            validate: (value) =>
-              value === getRegisterValues("password") ||
-              values.register.dataValidation.passwordsNotMatch,
-          }}
-        />
 
-        {registerErrors.confirmPassword && (
-          <ErrorMessage message={registerErrors.confirmPassword.message} />
-        )}
+          <ThemedText>
+            {values.register.fields.confirmPassword}
+            <RequiredStar />
+          </ThemedText>
+          <Controller
+            control={registerControl}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.register.fields.confirmPassword}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                secureTextEntry={true}
+                onChange={onChange}
+              />
+            )}
+            name="confirmPassword"
+            rules={{
+              required: valueIsRequiredMessage(
+                values.register.fields.confirmPassword,
+              ),
+              validate: (value) =>
+                value === getRegisterValues("password") ||
+                values.register.dataValidation.passwordsNotMatch,
+            }}
+          />
 
-        <Button
-          buttonText={values.register.title}
-          buttonStyles={globalStyles.button}
-          onPress={handleRegisterSubmit(onRegisterSubmit)}
-        />
+          {registerErrors.confirmPassword && (
+            <ErrorMessage message={registerErrors.confirmPassword.message} />
+          )}
+
+          <Button
+            buttonText={values.register.title}
+            buttonStyles={globalStyles.button}
+            onPress={handleRegisterSubmit(onRegisterSubmit)}
+          />
+        </ThemedView>
       </ThemedView>
     </BasePage>
   );
 }
-
-const registerStyles = StyleSheet.create({
-  registerContainer: {
-    paddingTop: 60,
-    paddingBottom: 20,
-  },
-  view: {
-    margin: 0,
-  },
-});

@@ -8,14 +8,41 @@ import { ThemedText } from "@/components/themed-text";
 import ThemedDropdown from "@/components/ThemedDropdown";
 import ThemedNumberInput from "@/components/ThemedNumberInput";
 import ThemedTextInput from "@/components/ThemedTextInput";
+import { isDesktop, isMobile } from "@/helpers/demisionHelper";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { DropdownItem } from "@/models/DropdownItem";
+import { FileModel } from "@/models/FileModel";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
 import { globalStyles } from "@/styles/styles";
 import * as ImagePicker from "expo-image-picker";
 import React from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldArrayMethodProps,
+  useFieldArray,
+  useForm,
+  UseFormWatch,
+} from "react-hook-form";
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import values from "../../../app.json";
+
+interface FileComponentProps {
+  readonly appendFile: (
+    value: FileModel | FileModel[],
+    options?: FieldArrayMethodProps,
+  ) => void;
+  readonly files: FileModel[];
+  readonly removeFileModel: (index: number) => void;
+  readonly control: Control<ShoeCollectionModel, any, ShoeCollectionModel>;
+  readonly watch: UseFormWatch<ShoeCollectionModel>;
+  readonly pickImage: (useLibrary?: boolean) => void;
+}
 
 export default function CreateScreen() {
   const {
@@ -25,6 +52,8 @@ export default function CreateScreen() {
     handleSubmit,
     formState: { errors },
   } = useForm<ShoeCollectionModel>();
+
+  const { width, height } = useWindowDimensions();
 
   const manufacterData: DropdownItem[] = [
     { key: "1", value: "Nick" },
@@ -114,68 +143,65 @@ export default function CreateScreen() {
     }
   };
 
+  const createStyles = StyleSheet.create({
+    centeredDivs: {
+      ...globalStyles.centeredDivs,
+      paddingHorizontal: isDesktop(width) ? 75 : 50,
+    },
+  });
+
   return (
     <BasePage header="Create shoe">
-      <ThemedText style={globalStyles.text}>
-        {values.shoeCollection.fields.nickName}
-      </ThemedText>
-      <Controller
-        control={control}
-        defaultValue={values.emptyString}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <ThemedTextInput
-            placeHolderValue={values.shoeCollection.fields.nickName}
-            styles={globalStyles.input}
-            onBlur={onBlur}
-            value={value}
-            onChange={onChange}
-          />
-        )}
-        name="nickName"
-        rules={{
-          maxLength: values.dataValidation.maxLength,
-        }}
-      />
-      {errors.nickName && <ErrorMessage message={errors.nickName.message} />}
-
-      <ThemedText style={globalStyles.text}>
-        {values.shoeCollection.fields.manufacturer}
-        <RequiredStar />
-      </ThemedText>
-      <Controller
-        control={control}
-        defaultValue={undefined}
-        name="manufactererId"
-        render={({ field: { onChange, value } }) => (
-          <ThemedDropdown
-            data={manufacterData}
-            value={value}
-            onChange={onChange}
-          />
-        )}
-        rules={{
-          required: valueIsRequiredMessage(
-            values.shoeCollection.fields.manufacturer,
-          ),
-        }}
-      />
-      {errors.manufactererId && (
-        <ErrorMessage message={errors.manufactererId.message} />
-      )}
-
-      {watch("manufactererId") && (
-        <React.Fragment>
+      {/* Parent Container */}
+      <View
+        style={
+          isMobile(width)
+            ? undefined
+            : [
+                globalStyles.pageContainer,
+                isDesktop(width)
+                  ? { width: "80%", marginHorizontal: "auto" }
+                  : null,
+              ]
+        }
+      >
+        {/* 1st child container */}
+        <View style={isMobile(width) ? null : createStyles.centeredDivs}>
           <ThemedText style={globalStyles.text}>
-            {values.shoeCollection.fields.model}
+            {values.shoeCollection.fields.nickName}
+          </ThemedText>
+          <Controller
+            control={control}
+            defaultValue={values.emptyString}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.shoeCollection.fields.nickName}
+                styles={globalStyles.input}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+              />
+            )}
+            name="nickName"
+            rules={{
+              maxLength: values.dataValidation.maxLength,
+            }}
+          />
+          {errors.nickName && (
+            <ErrorMessage message={errors.nickName.message} />
+          )}
+
+          <ThemedText style={globalStyles.text}>
+            {values.shoeCollection.fields.manufacturer}
             <RequiredStar />
           </ThemedText>
           <Controller
             control={control}
             defaultValue={undefined}
-            name="modelId"
+            name="manufactererId"
             render={({ field: { onChange, value } }) => (
               <ThemedDropdown
-                data={modelData}
+                data={manufacterData}
                 value={value}
                 onChange={onChange}
               />
@@ -186,86 +212,162 @@ export default function CreateScreen() {
               ),
             }}
           />
-          {errors.modelId && <ErrorMessage message={errors.modelId.message} />}
-          {watch("modelId") && shoesFields.length < 2 && (
-            <PlusButton onPress={addShoe} />
+          {errors.manufactererId && (
+            <ErrorMessage message={errors.manufactererId.message} />
           )}
-        </React.Fragment>
-      )}
-      {shoesFields.map((field, i) => (
-        <React.Fragment key={`shoe-${i + 1}`}>
-          <ThemedText style={globalStyles.h1}>{`Shoe ${i + 1}`}</ThemedText>
-          <MinusButton onPress={() => removeShoe(i)} />
-          <ThemedText style={globalStyles.text}>
-            {values.shoe.fields.nickName}
-          </ThemedText>
-          <Controller
-            control={control}
-            name={`shoeViewModel.${i}.nickName` as const}
-            render={({ field: { onChange, onBlur, value } }) => (
-              <ThemedTextInput
-                placeHolderValue={values.shoe.fields.nickName}
-                styles={globalStyles.input}
-                onBlur={onBlur}
-                value={value}
-                onChange={onChange}
-              />
-            )}
-          />
-          <ThemedText style={globalStyles.text}>
-            {values.shoe.fields.size}
-            <RequiredStar />
-          </ThemedText>
-          <Controller
-            control={control}
-            name={`shoeViewModel.${i}.size` as const}
-            rules={{
-              required: valueIsRequiredMessage(values.shoe.fields.size, i),
-            }}
-            render={({ field: { onChange, onBlur, value } }) => (
-              <ThemedNumberInput
-                placeHolderValue={values.shoe.fields.size}
-                styles={globalStyles.input}
-                onBlur={onBlur}
-                value={value}
-                onChange={onChange}
-              />
-            )}
-          />
 
-          <ThemedText style={globalStyles.text}>
-            {values.shoe.fields.footOption}
-            <RequiredStar />
-          </ThemedText>
-          <Controller
-            control={control}
-            name={`shoeViewModel.${i}.footOptionId` as const}
-            rules={{
-              required: valueIsRequiredMessage(
-                values.shoe.fields.footOption,
-                i,
-              ),
-            }}
-            render={({ field: { onChange, value } }) => (
-              <ThemedDropdown
-                data={footOptionData}
-                value={value}
-                onChange={onChange}
-              />
-            )}
-          />
-        </React.Fragment>
-      ))}
+          {!isMobile(width) && (
+            <View style={{ height: height * 0.5 }}>
+              <ScrollView nestedScrollEnabled={true}>
+                <FileComponent
+                  appendFile={appendFile}
+                  files={files}
+                  removeFileModel={removeFileModel}
+                  control={control}
+                  watch={watch}
+                  pickImage={pickImage}
+                />
+              </ScrollView>
+            </View>
+          )}
+        </View>
 
+        {/* 2nd child container */}
+        <View style={isMobile(width) ? undefined : createStyles.centeredDivs}>
+          {watch("manufactererId") && (
+            <React.Fragment>
+              <ThemedText style={globalStyles.text}>
+                {values.shoeCollection.fields.model}
+                <RequiredStar />
+              </ThemedText>
+              <Controller
+                control={control}
+                defaultValue={undefined}
+                name="modelId"
+                render={({ field: { onChange, value } }) => (
+                  <ThemedDropdown
+                    data={modelData}
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+                rules={{
+                  required: valueIsRequiredMessage(
+                    values.shoeCollection.fields.manufacturer,
+                  ),
+                }}
+              />
+              {errors.modelId && (
+                <ErrorMessage message={errors.modelId.message} />
+              )}
+              {watch("modelId") && shoesFields.length < 2 && (
+                <PlusButton onPress={addShoe} />
+              )}
+            </React.Fragment>
+          )}
+          {shoesFields.map((field, i) => (
+            <React.Fragment key={`shoe-${i + 1}`}>
+              <ThemedText style={globalStyles.h1}>{`Shoe ${i + 1}`}</ThemedText>
+              <MinusButton onPress={() => removeShoe(i)} />
+              <ThemedText style={globalStyles.text}>
+                {values.shoe.fields.nickName}
+              </ThemedText>
+              <Controller
+                control={control}
+                name={`shoeViewModel.${i}.nickName` as const}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <ThemedTextInput
+                    placeHolderValue={values.shoe.fields.nickName}
+                    styles={globalStyles.input}
+                    onBlur={onBlur}
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+              />
+              <ThemedText style={globalStyles.text}>
+                {values.shoe.fields.size}
+                <RequiredStar />
+              </ThemedText>
+              <Controller
+                control={control}
+                name={`shoeViewModel.${i}.size` as const}
+                rules={{
+                  required: valueIsRequiredMessage(values.shoe.fields.size, i),
+                }}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <ThemedNumberInput
+                    placeHolderValue={values.shoe.fields.size}
+                    styles={globalStyles.input}
+                    onBlur={onBlur}
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+              />
+
+              <ThemedText style={globalStyles.text}>
+                {values.shoe.fields.footOption}
+                <RequiredStar />
+              </ThemedText>
+              <Controller
+                control={control}
+                name={`shoeViewModel.${i}.footOptionId` as const}
+                rules={{
+                  required: valueIsRequiredMessage(
+                    values.shoe.fields.footOption,
+                    i,
+                  ),
+                }}
+                render={({ field: { onChange, value } }) => (
+                  <ThemedDropdown
+                    data={footOptionData}
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+              />
+            </React.Fragment>
+          ))}
+
+          {isMobile(width) && (
+            <FileComponent
+              appendFile={appendFile}
+              files={files}
+              removeFileModel={removeFileModel}
+              control={control}
+              watch={watch}
+              pickImage={pickImage}
+            />
+          )}
+
+          {shoesFields.length === 2 && (
+            <Button buttonText="Submit" onPress={handleSubmit(onSubmit)} />
+          )}
+        </View>
+      </View>
+    </BasePage>
+  );
+}
+
+function FileComponent({
+  appendFile,
+  files,
+  removeFileModel,
+  control,
+  watch,
+  pickImage,
+}: FileComponentProps) {
+  return (
+    <>
       <Button buttonText="Add a File" onPress={() => appendFile({})} />
 
       {files.map((field, i) => (
         <React.Fragment key={`file-${i + 1}`}>
-          <ThemedText style={globalStyles.h1}>{`File ${i + 1}`}</ThemedText>
+          <ThemedText
+            style={[globalStyles.h1, { paddingTop: 20 }]}
+          >{`File ${i + 1}`}</ThemedText>
           <MinusButton onPress={() => removeFileModel(i)} />
-          <ThemedText style={globalStyles.text}>
-            {values.file.fields.file}
-          </ThemedText>
           <Controller
             control={control}
             name={`files.${i}.file` as const}
@@ -292,10 +394,6 @@ export default function CreateScreen() {
           />
         </React.Fragment>
       ))}
-
-      {shoesFields.length === 2 && (
-        <Button buttonText="Submit" onPress={handleSubmit(onSubmit)} />
-      )}
-    </BasePage>
+    </>
   );
 }

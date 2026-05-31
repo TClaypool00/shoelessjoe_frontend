@@ -12,11 +12,11 @@ export const globalStyles = StyleSheet.create({
     boxShadow: "0px 2px 3.84px rgba(0, 0, 0, 0.25)",
     marginTop: 30,
     padding: 10,
-    marginHorizontal: 10,
+    maxWidth: 300,
+    width: "100%",
   },
   input: {
     height: 40,
-    marginHorizontal: 10,
     borderWidth: 1,
     padding: 10,
     borderRadius: 8,
@@ -36,5 +36,17 @@ export const globalStyles = StyleSheet.create({
   },
   cotainer: {
     marginHorizontal: 20,
+  },
+  pageContainer: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "transparent",
+  },
+  centeredDivs: {
+    flex: 1,
+    height: 100,
+    backgroundColor: "transparent",
   },
 });
