@@ -37,11 +37,8 @@ const styles = StyleSheet.create({
   button: {
     justifyContent: "center",
     alignItems: "center",
-    elevation: 5, // Shadow for Android
-    shadowColor: "#000", // Shadow for iOS
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    elevation: 5,
+    boxShadow: "0px 2px 3.84px rgba(0, 0, 0, 0.25)", // Shadow for web
   },
   plusText: {
     color: "#fff",

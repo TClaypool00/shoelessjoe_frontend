@@ -8,7 +8,7 @@ export const globalStyles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center", // Center content horizontally
     justifyContent: "center", // Center content vertically
-    elevation: 3, // Shadow for Android
+    elevation: 3,
     boxShadow: "0px 2px 3.84px rgba(0, 0, 0, 0.25)",
     marginTop: 30,
     padding: 10,
