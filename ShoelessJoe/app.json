@@ -92,5 +92,9 @@
   },
   "login": {
     "title": "Login"
+  },
+  "dimensions": {
+    "tabletWidth": 768,
+    "desktopWidth": 1024
   }
 }
