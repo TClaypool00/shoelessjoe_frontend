@@ -41,7 +41,7 @@ interface FileComponentProps {
   readonly removeFileModel: (index: number) => void;
   readonly control: Control<ShoeCollectionModel, any, ShoeCollectionModel>;
   readonly watch: UseFormWatch<ShoeCollectionModel>;
-  readonly pickImage: (useLibrary?: boolean) => void;
+  readonly pickImage: (index: number, useLibrary?: boolean) => void;
 }
 
 export default function CreateScreen() {
@@ -110,7 +110,7 @@ export default function CreateScreen() {
     aspect: [4, 3],
   };
 
-  const pickImage = async (useLibrary?: boolean) => {
+  const pickImage = async (index: number, useLibrary?: boolean) => {
     useLibrary ??= true;
 
     let result;
@@ -123,8 +123,6 @@ export default function CreateScreen() {
       result = await ImagePicker.launchCameraAsync(options);
     }
 
-    console.log(result);
-
     if (!result.canceled && result.assets[0].fileName) {
       const localUri = result.assets[0].uri;
       const filename = localUri.split("/").pop();
@@ -133,13 +131,10 @@ export default function CreateScreen() {
       const match = /\.(\w+)$/.exec(String(filename));
       const type = match ? `image/${match[1]}` : `image`;
 
-      setValue(
-        `files.${files.length - 1}.file.fileName`,
-        result.assets[0].fileName,
-      );
+      setValue(`files.${index}.file.fileName`, result.assets[0].fileName);
 
-      setValue(`files.${files.length - 1}.file.uri`, result.assets[0].uri);
-      setValue(`files.${files.length - 1}.file.type`, type);
+      setValue(`files.${index}.file.uri`, result.assets[0].uri);
+      setValue(`files.${index}.file.type`, type);
     }
   };
 
@@ -387,7 +382,7 @@ function FileComponent({
                       ? "Change File"
                       : "Pick a File"
                   }
-                  onPress={() => pickImage()}
+                  onPress={() => pickImage(i)}
                 />
               </>
             )}
