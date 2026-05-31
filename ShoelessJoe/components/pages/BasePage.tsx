@@ -7,7 +7,7 @@ import OKMessage from "../OKMessage";
 import { ThemedText } from "../themed-text";
 
 interface BasePageProps {
-  readonly header: string;
+  readonly header?: string;
   readonly children?: React.ReactNode;
   readonly scrollViewRef?: React.RefObject<ScrollView | null>;
   readonly style?: StyleProp<ViewStyle>;
@@ -26,9 +26,11 @@ const BasePage = ({
       <SafeAreaView>
         <ErrorList errors={errors} />
         <OKMessage message={okMessage} />
-        <ThemedText type="title" style={globalStyles.h1}>
-          {header}
-        </ThemedText>
+        {header && (
+          <ThemedText type="title" style={globalStyles.h1}>
+            {header}
+          </ThemedText>
+        )}
         {children}
       </SafeAreaView>
     </ScrollView>
