@@ -388,7 +388,14 @@ function FileComponent({
         <React.Fragment key={`file-${i + 1}`}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <MinusButton onPress={() => removeFileModel(i)} />
-            <ThemedText style={[mobileStyles.h1, { marginLeft: 8 }]}>
+            <ThemedText
+              style={[
+                mobileStyles.h1,
+                isMobile(width)
+                  ? { marginLeft: 8 }
+                  : { marginLeft: 8, width: 180 },
+              ]}
+            >
               {"File Name: "}
               {watch(`files.${i}.file.fileName` as const)
                 ? watch(`files.${i}.file.fileName` as const)
@@ -401,6 +408,7 @@ function FileComponent({
                     ? "Change File"
                     : "Pick a File"
                 }
+                buttonTextStyles={{ fontSize: 12 }}
                 onPress={() => pickImage(i)}
                 buttonStyles={{ height: 30, marginBottom: 25, marginLeft: 10 }}
                 viewStyles={{ alignItems: "flex-start" }}
