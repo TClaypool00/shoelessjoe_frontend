@@ -391,9 +391,7 @@ function FileComponent({
             <ThemedText
               style={[
                 mobileStyles.h1,
-                isMobile(width)
-                  ? { marginLeft: 8 }
-                  : { marginLeft: 8, width: 180 },
+                isMobile(width) ? { marginLeft: 8 } : { width: 180 },
               ]}
             >
               {"File Name: "}
@@ -410,7 +408,11 @@ function FileComponent({
                 }
                 buttonTextStyles={{ fontSize: 12 }}
                 onPress={() => pickImage(i)}
-                buttonStyles={{ height: 30, marginBottom: 25, marginLeft: 10 }}
+                buttonStyles={{
+                  height: 40,
+                  marginBottom: 25,
+                  marginLeft: 10,
+                }}
                 viewStyles={{ alignItems: "flex-start" }}
               />
             )}
