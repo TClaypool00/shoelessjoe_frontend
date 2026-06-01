@@ -1,24 +1,33 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import {
+  StyleProp,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  ViewStyle,
+} from "react-native";
 
 interface PlusButtonProps {
   onPress: () => void;
   size?: number;
   color?: string;
   text?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
 const PlusButton: React.FC<PlusButtonProps> = ({
   onPress,
-  size = 50,
+  size = 25,
   text = "+",
   color = "#007AFF",
+  style,
 }) => {
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[
         styles.button,
+        style,
         {
           width: size,
           height: size,
