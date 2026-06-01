@@ -1,5 +1,6 @@
 import { DropdownItem } from "@/models/DropdownItem";
-import { StyleSheet, useColorScheme } from "react-native";
+import { currentStyles } from "@/styles/styles";
+import { useColorScheme, useWindowDimensions } from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
 
 interface ThemedDropdownItemProps {
@@ -16,6 +17,8 @@ const ThemedDropdown = ({
   placeholder = "Select an option",
 }: ThemedDropdownItemProps) => {
   const isDarkMode = useColorScheme() === "dark";
+  const { width } = useWindowDimensions();
+  const styles = currentStyles(width);
 
   return (
     <Dropdown
@@ -36,14 +39,5 @@ const ThemedDropdown = ({
     />
   );
 };
-
-const styles = StyleSheet.create({
-  dropDown: {
-    marginHorizontal: 10,
-    padding: 10,
-    height: 50,
-    marginBottom: 20,
-  },
-});
 
 export default ThemedDropdown;
