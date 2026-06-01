@@ -1,3 +1,4 @@
+import { mobileStyles } from "@/styles/styles";
 import { Noop } from "react-hook-form";
 import {
   InputModeOptions,
@@ -41,6 +42,7 @@ function ThemedTextInput({
       secureTextEntry={secureTextEntry}
       inputMode={inputMode}
       style={[
+        mobileStyles.input,
         styles,
         {
           color: isDarkMode ? "#FFFFFF" : "#000000",
