@@ -13,7 +13,8 @@ import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { DropdownItem } from "@/models/DropdownItem";
 import { FileModel } from "@/models/FileModel";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
-import { globalStyles } from "@/styles/styles";
+import { mobileStyles } from "@/styles/styles";
+import { Checkbox } from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
 import React from "react";
 import {
@@ -42,6 +43,7 @@ interface FileComponentProps {
   readonly control: Control<ShoeCollectionModel, any, ShoeCollectionModel>;
   readonly watch: UseFormWatch<ShoeCollectionModel>;
   readonly pickImage: (index: number, useLibrary?: boolean) => void;
+  readonly width: number;
 }
 
 export default function CreateScreen() {
@@ -140,7 +142,7 @@ export default function CreateScreen() {
 
   const createStyles = StyleSheet.create({
     centeredDivs: {
-      ...globalStyles.centeredDivs,
+      ...mobileStyles.centeredDivs,
       paddingHorizontal: isDesktop(width) ? 75 : 50,
     },
   });
@@ -153,7 +155,7 @@ export default function CreateScreen() {
           isMobile(width)
             ? undefined
             : [
-                globalStyles.pageContainer,
+                mobileStyles.pageContainer,
                 isDesktop(width)
                   ? { width: "80%", marginHorizontal: "auto" }
                   : null,
@@ -162,7 +164,7 @@ export default function CreateScreen() {
       >
         {/* 1st child container */}
         <View style={isMobile(width) ? null : createStyles.centeredDivs}>
-          <ThemedText style={globalStyles.text}>
+          <ThemedText style={mobileStyles.text}>
             {values.shoeCollection.fields.nickName}
           </ThemedText>
           <Controller
@@ -171,7 +173,6 @@ export default function CreateScreen() {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.shoeCollection.fields.nickName}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
@@ -186,7 +187,7 @@ export default function CreateScreen() {
             <ErrorMessage message={errors.nickName.message} />
           )}
 
-          <ThemedText style={globalStyles.text}>
+          <ThemedText style={mobileStyles.text}>
             {values.shoeCollection.fields.manufacturer}
             <RequiredStar />
           </ThemedText>
@@ -217,6 +218,7 @@ export default function CreateScreen() {
                 <FileComponent
                   appendFile={appendFile}
                   files={files}
+                  width={width}
                   removeFileModel={removeFileModel}
                   control={control}
                   watch={watch}
@@ -231,7 +233,7 @@ export default function CreateScreen() {
         <View style={isMobile(width) ? undefined : createStyles.centeredDivs}>
           {watch("manufactererId") && (
             <React.Fragment>
-              <ThemedText style={globalStyles.text}>
+              <ThemedText style={mobileStyles.text}>
                 {values.shoeCollection.fields.model}
                 <RequiredStar />
               </ThemedText>
@@ -262,46 +264,69 @@ export default function CreateScreen() {
           )}
           {shoesFields.map((field, i) => (
             <React.Fragment key={`shoe-${i + 1}`}>
-              <ThemedText style={globalStyles.h1}>{`Shoe ${i + 1}`}</ThemedText>
-              <MinusButton onPress={() => removeShoe(i)} />
-              <ThemedText style={globalStyles.text}>
-                {values.shoe.fields.nickName}
-              </ThemedText>
-              <Controller
-                control={control}
-                name={`shoeViewModel.${i}.nickName` as const}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <ThemedTextInput
-                    placeHolderValue={values.shoe.fields.nickName}
-                    styles={globalStyles.input}
-                    onBlur={onBlur}
-                    value={value}
-                    onChange={onChange}
-                  />
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <ThemedText
+                  style={[mobileStyles.h1, { marginRight: 8 }]}
+                >{`Shoe ${i + 1}`}</ThemedText>
+                <MinusButton onPress={() => removeShoe(i)} />
+              </View>
+              <View
+                style={
+                  isDesktop(width)
+                    ? { flexDirection: "row", alignItems: "center" }
+                    : undefined
+                }
+              >
+                {!isDesktop(width) && (
+                  <ThemedText style={mobileStyles.text}>
+                    {values.shoe.fields.nickName}
+                  </ThemedText>
                 )}
-              />
-              <ThemedText style={globalStyles.text}>
-                {values.shoe.fields.size}
-                <RequiredStar />
-              </ThemedText>
-              <Controller
-                control={control}
-                name={`shoeViewModel.${i}.size` as const}
-                rules={{
-                  required: valueIsRequiredMessage(values.shoe.fields.size, i),
-                }}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <ThemedNumberInput
-                    placeHolderValue={values.shoe.fields.size}
-                    styles={globalStyles.input}
-                    onBlur={onBlur}
-                    value={value}
-                    onChange={onChange}
-                  />
+                <Controller
+                  control={control}
+                  name={`shoeViewModel.${i}.nickName` as const}
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <ThemedTextInput
+                      placeHolderValue={values.shoe.fields.nickName}
+                      onBlur={onBlur}
+                      value={value}
+                      onChange={onChange}
+                    />
+                  )}
+                />
+                {!isDesktop(width) && (
+                  <ThemedText style={mobileStyles.text}>
+                    {values.shoe.fields.size}
+                    <RequiredStar />
+                  </ThemedText>
                 )}
-              />
+                <Controller
+                  control={control}
+                  name={`shoeViewModel.${i}.size` as const}
+                  rules={{
+                    required: valueIsRequiredMessage(
+                      values.shoe.fields.size,
+                      i,
+                    ),
+                  }}
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <>
+                      <ThemedNumberInput
+                        placeHolderValue={values.shoe.fields.size}
+                        onBlur={onBlur}
+                        value={value}
+                        styles={
+                          isDesktop(width) ? { marginLeft: 10 } : undefined
+                        }
+                        onChange={onChange}
+                      />
+                      {isDesktop(width) && <RequiredStar />}
+                    </>
+                  )}
+                />
+              </View>
 
-              <ThemedText style={globalStyles.text}>
+              <ThemedText style={mobileStyles.text}>
                 {values.shoe.fields.footOption}
                 <RequiredStar />
               </ThemedText>
@@ -331,6 +356,7 @@ export default function CreateScreen() {
               files={files}
               removeFileModel={removeFileModel}
               control={control}
+              width={width}
               watch={watch}
               pickImage={pickImage}
             />
@@ -352,6 +378,7 @@ function FileComponent({
   control,
   watch,
   pickImage,
+  width,
 }: FileComponentProps) {
   return (
     <>
@@ -359,10 +386,27 @@ function FileComponent({
 
       {files.map((field, i) => (
         <React.Fragment key={`file-${i + 1}`}>
-          <ThemedText
-            style={[globalStyles.h1, { paddingTop: 20 }]}
-          >{`File ${i + 1}`}</ThemedText>
-          <MinusButton onPress={() => removeFileModel(i)} />
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <MinusButton onPress={() => removeFileModel(i)} />
+            <ThemedText style={[mobileStyles.h1, { marginLeft: 8 }]}>
+              {"File Name: "}
+              {watch(`files.${i}.file.fileName` as const)
+                ? watch(`files.${i}.file.fileName` as const)
+                : `${i + 1}`}
+            </ThemedText>
+            {!isMobile(width) && (
+              <Button
+                buttonText={
+                  watch(`files.${i}.file.fileName` as const)
+                    ? "Change File"
+                    : "Pick a File"
+                }
+                onPress={() => pickImage(i)}
+                buttonStyles={{ height: 30, marginBottom: 25, marginLeft: 10 }}
+                viewStyles={{ alignItems: "flex-start" }}
+              />
+            )}
+          </View>
           <Controller
             control={control}
             name={`files.${i}.file` as const}
@@ -370,23 +414,31 @@ function FileComponent({
               required: valueIsRequiredMessage(values.file.fields.file, i),
             }}
             render={({ field: { value, onChange } }) => (
-              <>
-                {watch(`files.${i}.file.fileName` as const) && (
-                  <ThemedText style={globalStyles.text}>
-                    {watch(`files.${i}.file.fileName` as const)}
-                  </ThemedText>
+              <Controller
+                control={control}
+                defaultValue={false}
+                name={`files.${i}.isPrimaryPhoto` as const}
+                render={({ field: { value, onChange } }) => (
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <ThemedText style={{ marginRight: 8 }}>
+                      Primary Photo:
+                    </ThemedText>
+                    <Checkbox value={value} onValueChange={onChange} />
+                  </View>
                 )}
-                <Button
-                  buttonText={
-                    watch(`files.${i}.file.fileName` as const)
-                      ? "Change File"
-                      : "Pick a File"
-                  }
-                  onPress={() => pickImage(i)}
-                />
-              </>
+              />
             )}
           />
+          {isMobile(width) && (
+            <Button
+              buttonText={
+                watch(`files.${i}.file.fileName` as const)
+                  ? "Change File"
+                  : "Pick a File"
+              }
+              onPress={() => pickImage(i)}
+            />
+          )}
         </React.Fragment>
       ))}
     </>
