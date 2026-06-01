@@ -1,10 +1,12 @@
 import BasePage from "@/components/pages/BasePage";
 import ThemedLink from "@/components/ThemedLink";
 
-export default function HomeScreen() {
+const IndexScreen = () => {
   return (
     <BasePage header="Home">
       <ThemedLink link={"/shoes/create"}>Create shoe</ThemedLink>
     </BasePage>
   );
-}
+};
+
+export default IndexScreen;

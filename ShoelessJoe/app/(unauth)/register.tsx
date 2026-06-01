@@ -22,7 +22,7 @@ import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import values from "../../app.json";
 import Button from "../../components/Button";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../../helpers/context/AuthProvider";
 
 type LoginFormData = {
   email: string;
@@ -38,7 +38,7 @@ type RegisterFormData = {
   confirmPassword: string;
 };
 
-export default function RegisterScreen() {
+const RegisterScreen = () => {
   const scrollViewRef = useRef<ScrollView | null>(null);
   const { login, setErrors, setOkMessage } = useAuth();
   const { width } = useWindowDimensions();
@@ -382,4 +382,6 @@ export default function RegisterScreen() {
       </ThemedView>
     </BasePage>
   );
-}
+};
+
+export default RegisterScreen;

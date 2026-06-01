@@ -1,4 +1,4 @@
-import { useAuth } from "@/app/context/AuthProvider";
+import { useAuth } from "@/helpers/context/AuthProvider";
 import { globalStyles } from "@/styles/styles";
 import { ScrollView, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

@@ -1,24 +1,8 @@
-import Button from "@/components/Button";
-import { Redirect, Stack, useNavigation } from "expo-router";
-import { useEffect } from "react";
-import { StyleSheet } from "react-native";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "@/helpers/context/AuthProvider";
+import { Redirect, Stack } from "expo-router";
 
-export default function AuthLayout() {
-  const { token, logout } = useAuth();
-  const navigation = useNavigation();
-
-  useEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Button
-          buttonStyles={styles.button}
-          onPress={() => logout()}
-          buttonText="Logout"
-        />
-      ),
-    });
-  }, [logout, navigation]);
+export default function AppLayout() {
+  const { token } = useAuth();
 
   if (!token) {
     return <Redirect href="/register" />;
@@ -26,22 +10,7 @@ export default function AuthLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen
-        name="(auth)"
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="(tabs)"
-        options={{ headerShown: false, headerBackButtonDisplayMode: "minimal" }}
-      />
+      <Stack.Screen name="index" options={{ title: "Home" }} />
     </Stack>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    marginRight: 20,
-  },
-});
