@@ -1,10 +1,10 @@
-import { globalStyles } from "@/styles/styles";
+import { mobileStyles } from "@/styles/styles";
 import { MessageProps } from "@/types/MessageProps";
 import { ThemedText } from "./themed-text";
 
 function ErrorMessage({ message }: MessageProps) {
   return (
-    <ThemedText style={[globalStyles.error, { paddingBottom: 20 }]}>
+    <ThemedText style={[mobileStyles.error, { paddingBottom: 20 }]}>
       {message}
     </ThemedText>
   );

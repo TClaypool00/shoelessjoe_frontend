@@ -1,19 +1,21 @@
-import { globalStyles } from "@/styles/styles";
+import { currentStyles } from "@/styles/styles";
 import {
   GestureResponderEvent,
   StyleProp,
   TextStyle,
   TouchableOpacity,
+  useWindowDimensions,
+  View,
   ViewStyle,
 } from "react-native";
 import { ThemedText } from "./themed-text";
-import { ThemedView } from "./themed-view";
 
 interface ButtonProps {
   readonly onPress: (event: GestureResponderEvent) => void;
   readonly buttonText: string;
   readonly buttonStyles?: StyleProp<ViewStyle>;
   readonly buttonTextStyles?: StyleProp<TextStyle>;
+  readonly viewStyles?: StyleProp<ViewStyle>;
 }
 
 function Button({
@@ -21,23 +23,26 @@ function Button({
   onPress,
   buttonStyles,
   buttonTextStyles,
+  viewStyles,
 }: ButtonProps) {
+  const { width } = useWindowDimensions();
+  const styles = currentStyles(width);
+
   return (
-    <ThemedView
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "transparent",
-      }}
+    <View
+      style={[
+        {
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+        },
+        viewStyles,
+      ]}
     >
-      <TouchableOpacity
-        onPress={onPress}
-        style={[buttonStyles, globalStyles.button]}
-      >
+      <TouchableOpacity onPress={onPress} style={[buttonStyles, styles.button]}>
         <ThemedText style={buttonTextStyles}>{buttonText}</ThemedText>
       </TouchableOpacity>
-    </ThemedView>
+    </View>
   );
 }
 

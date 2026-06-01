@@ -1,4 +1,4 @@
-import { globalStyles } from "@/styles/styles";
+import { mobileStyles } from "@/styles/styles";
 import { BaseElementProps } from "@/types/BaseElementProps";
 import { StyleSheet } from "react-native";
 import { ThemedText } from "./themed-text";
@@ -10,10 +10,10 @@ function ErrorList({ errors }: BaseElementProps) {
       <ThemedView style={styles.container}>
         {errors.map((item) => (
           <ThemedView key={item} style={styles.listItem}>
-            <ThemedText style={[styles.bullet, globalStyles.error]}>
+            <ThemedText style={[styles.bullet, mobileStyles.error]}>
               {"\u2022"}
             </ThemedText>
-            <ThemedText style={[styles.text, globalStyles.error]}>
+            <ThemedText style={[styles.text, mobileStyles.error]}>
               {item}
             </ThemedText>
           </ThemedView>

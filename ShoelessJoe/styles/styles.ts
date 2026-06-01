@@ -1,6 +1,7 @@
 import { StyleSheet } from "react-native";
+import values from "../app.json";
 
-export const globalStyles = StyleSheet.create({
+export const mobileStyles = StyleSheet.create({
   button: {
     backgroundColor: "#007AFF", // Button color
     paddingVertical: 10,
@@ -49,4 +50,29 @@ export const globalStyles = StyleSheet.create({
     height: 100,
     backgroundColor: "transparent",
   },
+  dropDown: {
+    marginHorizontal: 10,
+    padding: 10,
+    height: 50,
+    marginBottom: 20,
+  },
 });
+
+export const desktopStyles = StyleSheet.create({
+  dropDown: {
+    ...mobileStyles.dropDown,
+    height: 40,
+    marginBottom: 15,
+  },
+  button: {
+    ...mobileStyles.button,
+    width: "50%",
+  },
+});
+
+export const currentStyles = (width: number) => {
+  if (width < values.dimensions.desktopWidth) {
+    return mobileStyles;
+  }
+  return desktopStyles;
+};

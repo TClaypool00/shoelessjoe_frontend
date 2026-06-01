@@ -16,7 +16,7 @@ import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { LoginModel } from "@/models/LoginModel";
 import { isUserModel } from "@/models/UserModel";
 import { createAsync, loginAsync } from "@/services/UserService";
-import { globalStyles } from "@/styles/styles";
+import { mobileStyles } from "@/styles/styles";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
@@ -109,15 +109,15 @@ const RegisterScreen = () => {
 
   return (
     <BasePage>
-      <ThemedView style={isMobile(width) ? null : globalStyles.pageContainer}>
+      <ThemedView style={isMobile(width) ? null : mobileStyles.pageContainer}>
         <ThemedView
           style={
             isMobile(width)
               ? null
-              : [globalStyles.centeredDivs, registerStyles.registerDivs]
+              : [mobileStyles.centeredDivs, registerStyles.registerDivs]
           }
         >
-          <ThemedText type="title" style={globalStyles.h1}>
+          <ThemedText type="title" style={mobileStyles.h1}>
             {values.login.title}
           </ThemedText>
           <ThemedText>
@@ -130,7 +130,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.email}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
@@ -160,7 +159,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.password}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 secureTextEntry={true}
@@ -179,7 +177,7 @@ const RegisterScreen = () => {
 
           <Button
             buttonText={values.login.title}
-            buttonStyles={globalStyles.button}
+            buttonStyles={mobileStyles.button}
             onPress={handleLoginSubmit(onLoginSubmit)}
           />
         </ThemedView>
@@ -188,10 +186,10 @@ const RegisterScreen = () => {
             registerStyles.registerContainer,
             isMobile(width)
               ? null
-              : [globalStyles.centeredDivs, registerStyles.registerDivs],
+              : [mobileStyles.centeredDivs, registerStyles.registerDivs],
           ]}
         >
-          <ThemedText type="title" style={globalStyles.h1}>
+          <ThemedText type="title" style={mobileStyles.h1}>
             {values.register.title}
           </ThemedText>
           <ThemedText>
@@ -204,7 +202,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.firstName}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
@@ -232,7 +229,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.lastName}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
@@ -258,7 +254,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.email}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
@@ -288,7 +283,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.phoneNumber}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
@@ -320,7 +314,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.password}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 secureTextEntry={true}
@@ -351,7 +344,6 @@ const RegisterScreen = () => {
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.confirmPassword}
-                styles={globalStyles.input}
                 onBlur={onBlur}
                 value={value}
                 secureTextEntry={true}
@@ -375,7 +367,7 @@ const RegisterScreen = () => {
 
           <Button
             buttonText={values.register.title}
-            buttonStyles={globalStyles.button}
+            buttonStyles={mobileStyles.button}
             onPress={handleRegisterSubmit(onRegisterSubmit)}
           />
         </ThemedView>

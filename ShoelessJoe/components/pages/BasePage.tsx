@@ -1,5 +1,5 @@
 import { useAuth } from "@/helpers/context/AuthProvider";
-import { globalStyles } from "@/styles/styles";
+import { mobileStyles } from "@/styles/styles";
 import { ScrollView, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorList from "../ErrorList";
@@ -22,12 +22,12 @@ const BasePage = ({
   const { errors, okMessage } = useAuth();
 
   return (
-    <ScrollView style={[style, globalStyles.cotainer]} ref={scrollViewRef}>
+    <ScrollView style={[style, mobileStyles.cotainer]} ref={scrollViewRef}>
       <SafeAreaView>
         <ErrorList errors={errors} />
         <OKMessage message={okMessage} />
         {header && (
-          <ThemedText type="title" style={globalStyles.h1}>
+          <ThemedText type="title" style={mobileStyles.h1}>
             {header}
           </ThemedText>
         )}
