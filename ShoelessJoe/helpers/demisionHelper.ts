@@ -14,3 +14,7 @@ export const isTablet = (width: number) => {
 export const isDesktop = (width: number) => {
   return width >= values.dimensions.desktopWidth;
 };
+
+export const isLargerThanTablet = (width: number) => {
+  return width >= values.dimensions.tabletWidth;
+};
