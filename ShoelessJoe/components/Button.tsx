@@ -39,7 +39,7 @@ function Button({
         viewStyles,
       ]}
     >
-      <TouchableOpacity onPress={onPress} style={[buttonStyles, styles.button]}>
+      <TouchableOpacity onPress={onPress} style={[styles.button, buttonStyles]}>
         <ThemedText style={buttonTextStyles}>{buttonText}</ThemedText>
       </TouchableOpacity>
     </View>
