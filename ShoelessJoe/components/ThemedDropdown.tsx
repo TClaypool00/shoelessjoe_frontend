@@ -1,13 +1,19 @@
 import { DropdownItem } from "@/models/DropdownItem";
 import { currentStyles } from "@/styles/styles";
-import { useColorScheme, useWindowDimensions } from "react-native";
+import {
+  StyleProp,
+  useColorScheme,
+  useWindowDimensions,
+  ViewStyle,
+} from "react-native";
 import { Dropdown } from "react-native-element-dropdown";
 
 interface ThemedDropdownItemProps {
-  onChange: (item: any) => void;
-  data: DropdownItem[];
-  placeholder?: string;
-  value: any;
+  readonly onChange: (item: any) => void;
+  readonly data: DropdownItem[];
+  readonly placeholder?: string;
+  readonly value: any;
+  readonly dropDownStyles?: StyleProp<ViewStyle>;
 }
 
 const ThemedDropdown = ({
@@ -15,6 +21,7 @@ const ThemedDropdown = ({
   data,
   value,
   placeholder = "Select an option",
+  dropDownStyles,
 }: ThemedDropdownItemProps) => {
   const isDarkMode = useColorScheme() === "dark";
   const { width } = useWindowDimensions();
@@ -29,8 +36,9 @@ const ThemedDropdown = ({
       value={value}
       onChange={onChange}
       style={[
-        { backgroundColor: isDarkMode ? "#1A1A1A" : "#FFFFFF" },
+        dropDownStyles,
         styles.dropDown,
+        { backgroundColor: isDarkMode ? "#1A1A1A" : "#FFFFFF" },
       ]}
       containerStyle={{ backgroundColor: isDarkMode ? "#333" : "#FFF" }}
       itemTextStyle={{ color: isDarkMode ? "#FFF" : "#000" }}
