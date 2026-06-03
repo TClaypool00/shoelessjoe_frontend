@@ -8,12 +8,13 @@ import { ThemedText } from "@/components/themed-text";
 import ThemedDropdown from "@/components/ThemedDropdown";
 import ThemedNumberInput from "@/components/ThemedNumberInput";
 import ThemedTextInput from "@/components/ThemedTextInput";
-import { isDesktop, isMobile } from "@/helpers/demisionHelper";
+import { useAuth } from "@/helpers/context/AuthProvider";
+import { isLargerThanTablet, isMobile } from "@/helpers/demisionHelper";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { DropdownItem } from "@/models/DropdownItem";
 import { FileModel } from "@/models/FileModel";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
-import { mobileStyles } from "@/styles/styles";
+import { currentStyles, desktopStyles, mobileStyles } from "@/styles/styles";
 import { Checkbox } from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
 import React from "react";
@@ -25,12 +26,7 @@ import {
   useForm,
   UseFormWatch,
 } from "react-hook-form";
-import {
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import values from "../../../app.json";
 
 interface FileComponentProps {
@@ -56,6 +52,8 @@ export default function CreateScreen() {
   } = useForm<ShoeCollectionModel>();
 
   const { width, height } = useWindowDimensions();
+  const { setErrors } = useAuth();
+  const styles = currentStyles(width);
 
   const manufacterData: DropdownItem[] = [
     { key: "1", value: "Nick" },
@@ -140,30 +138,24 @@ export default function CreateScreen() {
     }
   };
 
-  const createStyles = StyleSheet.create({
-    centeredDivs: {
-      ...mobileStyles.centeredDivs,
-      paddingHorizontal: isDesktop(width) ? 75 : 50,
-    },
-  });
+  // useEffect(() => {
+  //   async function getManufacturersDropdown() {
+  //     const response = await getActiveManufacturersAsync();
+
+  //     if (axios.isAxiosError<AxiosBackendError>(response)) {
+  //       setErrors(getErrors(response));
+  //     }
+  //   }
+
+  //   getManufacturersDropdown();
+  // }, [setErrors]);
 
   return (
     <BasePage header="Create shoe">
       {/* Parent Container */}
-      <View
-        style={
-          isMobile(width)
-            ? undefined
-            : [
-                mobileStyles.pageContainer,
-                isDesktop(width)
-                  ? { width: "80%", marginHorizontal: "auto" }
-                  : null,
-              ]
-        }
-      >
+      <View style={styles.pageContainer}>
         {/* 1st child container */}
-        <View style={isMobile(width) ? null : createStyles.centeredDivs}>
+        <View style={styles.centeredDivs}>
           <ThemedText style={mobileStyles.text}>
             {values.shoeCollection.fields.nickName}
           </ThemedText>
@@ -191,23 +183,36 @@ export default function CreateScreen() {
             {values.shoeCollection.fields.manufacturer}
             <RequiredStar />
           </ThemedText>
-          <Controller
-            control={control}
-            defaultValue={undefined}
-            name="manufactererId"
-            render={({ field: { onChange, value } }) => (
-              <ThemedDropdown
-                data={manufacterData}
-                value={value}
-                onChange={onChange}
-              />
-            )}
-            rules={{
-              required: valueIsRequiredMessage(
-                values.shoeCollection.fields.manufacturer,
-              ),
-            }}
-          />
+          <View
+            style={[
+              styles.sideBySide,
+              isLargerThanTablet(width) ? { width: width } : undefined,
+            ]}
+          >
+            <Controller
+              control={control}
+              defaultValue={undefined}
+              name="manufactererId"
+              render={({ field: { onChange, value } }) => (
+                <ThemedDropdown
+                  data={manufacterData}
+                  value={value}
+                  onChange={onChange}
+                  dropDownStyles={styles.sideBySideChild}
+                />
+              )}
+              rules={{
+                required: valueIsRequiredMessage(
+                  values.shoeCollection.fields.manufacturer,
+                ),
+              }}
+            />
+            <Button
+              buttonText="Add Manufacter"
+              onPress={() => console.log("hello")}
+              buttonStyles={[styles.alignLeft, styles.sideBySideChild]}
+            />
+          </View>
           {errors.manufactererId && (
             <ErrorMessage message={errors.manufactererId.message} />
           )}
@@ -230,30 +235,41 @@ export default function CreateScreen() {
         </View>
 
         {/* 2nd child container */}
-        <View style={isMobile(width) ? undefined : createStyles.centeredDivs}>
+        <View style={[styles.centeredDivs, styles.centeredDivsMarginTop]}>
           {watch("manufactererId") && (
             <React.Fragment>
               <ThemedText style={mobileStyles.text}>
                 {values.shoeCollection.fields.model}
                 <RequiredStar />
               </ThemedText>
-              <Controller
-                control={control}
-                defaultValue={undefined}
-                name="modelId"
-                render={({ field: { onChange, value } }) => (
-                  <ThemedDropdown
-                    data={modelData}
-                    value={value}
-                    onChange={onChange}
-                  />
-                )}
-                rules={{
-                  required: valueIsRequiredMessage(
-                    values.shoeCollection.fields.manufacturer,
-                  ),
-                }}
-              />
+              <View style={[styles.sideBySide]}>
+                <Controller
+                  control={control}
+                  defaultValue={undefined}
+                  name="modelId"
+                  render={({ field: { onChange, value } }) => (
+                    <ThemedDropdown
+                      data={modelData}
+                      value={value}
+                      onChange={onChange}
+                      dropDownStyles={styles.secondSideBySideChild}
+                    />
+                  )}
+                  rules={{
+                    required: valueIsRequiredMessage(
+                      values.shoeCollection.fields.manufacturer,
+                    ),
+                  }}
+                />
+                <Button
+                  buttonText="Add Model"
+                  onPress={() => console.log("hello 1")}
+                  buttonStyles={[
+                    styles.alignLeft,
+                    styles.secondSideBySideChild,
+                  ]}
+                />
+              </View>
               {errors.modelId && (
                 <ErrorMessage message={errors.modelId.message} />
               )}
@@ -264,24 +280,18 @@ export default function CreateScreen() {
           )}
           {shoesFields.map((field, i) => (
             <React.Fragment key={`shoe-${i + 1}`}>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <View style={styles.sideBySide}>
                 <ThemedText
                   style={[mobileStyles.h1, { marginRight: 8 }]}
                 >{`Shoe ${i + 1}`}</ThemedText>
                 <MinusButton onPress={() => removeShoe(i)} />
               </View>
-              <View
-                style={
-                  isDesktop(width)
-                    ? { flexDirection: "row", alignItems: "center" }
-                    : undefined
-                }
-              >
-                {!isDesktop(width) && (
-                  <ThemedText style={mobileStyles.text}>
-                    {values.shoe.fields.nickName}
-                  </ThemedText>
-                )}
+              <View style={styles.sideBySide}>
+                <ThemedText
+                  style={[mobileStyles.text, styles.sideBySideChildText]}
+                >
+                  {values.shoe.fields.nickName}
+                </ThemedText>
                 <Controller
                   control={control}
                   name={`shoeViewModel.${i}.nickName` as const}
@@ -291,15 +301,16 @@ export default function CreateScreen() {
                       onBlur={onBlur}
                       value={value}
                       onChange={onChange}
+                      styles={styles.sideBySideChild}
                     />
                   )}
                 />
-                {!isDesktop(width) && (
-                  <ThemedText style={mobileStyles.text}>
-                    {values.shoe.fields.size}
-                    <RequiredStar />
-                  </ThemedText>
-                )}
+                <ThemedText
+                  style={[mobileStyles.text, styles.sideBySideChildText]}
+                >
+                  {values.shoe.fields.size}
+                  <RequiredStar />
+                </ThemedText>
                 <Controller
                   control={control}
                   name={`shoeViewModel.${i}.size` as const}
@@ -315,38 +326,41 @@ export default function CreateScreen() {
                         placeHolderValue={values.shoe.fields.size}
                         onBlur={onBlur}
                         value={value}
-                        styles={
-                          isDesktop(width) ? { marginLeft: 10 } : undefined
-                        }
+                        styles={styles.sideBySideChild}
                         onChange={onChange}
                       />
-                      {isDesktop(width) && <RequiredStar />}
+                      <RequiredStar styles={styles.showOnlyOnPhones} />
+                    </>
+                  )}
+                />
+                <ThemedText
+                  style={[mobileStyles.text, styles.sideBySideChildText]}
+                >
+                  {values.shoe.fields.footOption}
+                  <RequiredStar />
+                </ThemedText>
+                <Controller
+                  control={control}
+                  name={`shoeViewModel.${i}.footOptionId` as const}
+                  rules={{
+                    required: valueIsRequiredMessage(
+                      values.shoe.fields.footOption,
+                      i,
+                    ),
+                  }}
+                  render={({ field: { onChange, value } }) => (
+                    <>
+                      <ThemedDropdown
+                        data={footOptionData}
+                        value={value}
+                        onChange={onChange}
+                        placeholder="Select a foot option"
+                      />
+                      <RequiredStar styles={styles.showOnlyOnPhones} />
                     </>
                   )}
                 />
               </View>
-
-              <ThemedText style={mobileStyles.text}>
-                {values.shoe.fields.footOption}
-                <RequiredStar />
-              </ThemedText>
-              <Controller
-                control={control}
-                name={`shoeViewModel.${i}.footOptionId` as const}
-                rules={{
-                  required: valueIsRequiredMessage(
-                    values.shoe.fields.footOption,
-                    i,
-                  ),
-                }}
-                render={({ field: { onChange, value } }) => (
-                  <ThemedDropdown
-                    data={footOptionData}
-                    value={value}
-                    onChange={onChange}
-                  />
-                )}
-              />
             </React.Fragment>
           ))}
 
@@ -363,7 +377,11 @@ export default function CreateScreen() {
           )}
 
           {shoesFields.length === 2 && (
-            <Button buttonText="Submit" onPress={handleSubmit(onSubmit)} />
+            <Button
+              buttonText="Submit"
+              onPress={handleSubmit(onSubmit)}
+              buttonStyles={{ marginTop: 80 }}
+            />
           )}
         </View>
       </View>
@@ -380,13 +398,19 @@ function FileComponent({
   pickImage,
   width,
 }: FileComponentProps) {
+  const styles = currentStyles(width);
+
   return (
     <>
-      <Button buttonText="Add a File" onPress={() => appendFile({})} />
+      <Button
+        buttonStyles={[styles.marginBottom, { marginTop: 50 }]}
+        buttonText="Add a File"
+        onPress={() => appendFile({})}
+      />
 
       {files.map((field, i) => (
         <React.Fragment key={`file-${i + 1}`}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <View style={desktopStyles.sideBySide}>
             <MinusButton onPress={() => removeFileModel(i)} />
             <ThemedText
               style={[
@@ -429,7 +453,7 @@ function FileComponent({
                 defaultValue={false}
                 name={`files.${i}.isPrimaryPhoto` as const}
                 render={({ field: { value, onChange } }) => (
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={desktopStyles.sideBySide}>
                     <ThemedText style={{ marginRight: 8 }}>
                       Primary Photo:
                     </ThemedText>
