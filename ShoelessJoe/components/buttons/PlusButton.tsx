@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     elevation: 5,
     boxShadow: "0px 2px 3.84px rgba(0, 0, 0, 0.25)", // Shadow for web
+    marginTop: 30,
   },
   plusText: {
     color: "#fff",
