@@ -94,7 +94,8 @@
     "title": "Login"
   },
   "dimensions": {
+    "sideways": 650,
     "tabletWidth": 768,
-    "desktopWidth": 1024
+    "desktopWidth": 1200
   }
 }
