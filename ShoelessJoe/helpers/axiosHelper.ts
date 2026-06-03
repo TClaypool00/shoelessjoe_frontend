@@ -10,7 +10,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = getItem("tokn");
+  const token = getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -69,22 +69,35 @@ export async function removeItem(key: string): Promise<void> {
 export function getErrors(error: AxiosError<unknown, any>): string[] {
   const errorList: string[] = [];
 
-  if (
-    Array.isArray(error.response?.data) &&
-    error.response.data.every((item) => typeof item === "string")
-  ) {
-    const data = error.response.data;
+  if (axios.isAxiosError<AxiosBackendError>(error)) {
+    if (
+      error.response &&
+      Array.isArray(error.response.data) &&
+      error.response.data.every((item) => typeof item === "string")
+    ) {
+      const data = error.response.data;
 
-    for (const item of data) {
-      errorList.push(item);
+      for (const item of data) {
+        errorList.push(item);
+      }
+    } else if (
+      error.response &&
+      typeof error.response.data.message === "string"
+    ) {
+      errorList.push(error.response.data.message);
+    } else {
+      throw new TypeError("Error Type has not been checked");
     }
-  } else if (typeof error.response?.data === "string") {
-    errorList.push(error.response.data);
-  } else {
-    throw new TypeError("Error Type has not been checked");
   }
 
   return errorList;
 }
+
+interface AxiosBackendError {
+  message: string | undefined;
+  status: number | undefined;
+}
+
+export type { AxiosBackendError };
 
 export default api;
