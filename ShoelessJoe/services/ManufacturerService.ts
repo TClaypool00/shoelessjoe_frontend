@@ -1,13 +1,36 @@
-import { apiGetAllAsync } from "@/helpers/ServiceHelper";
+import {
+  apiGetAllActiveAsync,
+  apiPostCreateAsync,
+  apiPutUpdateAsync,
+} from "@/helpers/ServiceHelper";
 import { ManufacturerModel } from "@/models/ManufactureModel";
 import { BaseParameters } from "@/models/parameters/BaseParameters";
-import { AxiosError } from "axios";
 
-export async function getActiveManufacturersAsync(
+const table: string = "manufacturers";
+
+export function getActiveManufacturersAsync(
   params?: BaseParameters,
-): Promise<ManufacturerModel[] | AxiosError> {
-  return apiGetAllAsync<ManufacturerModel[], BaseParameters>(
-    "manufacturers/active",
+): Promise<ManufacturerModel[]> {
+  return apiGetAllActiveAsync<ManufacturerModel[], BaseParameters>(
+    table,
+    params,
+  );
+}
+
+export async function createManufacturerAsync(params: ManufacturerModel) {
+  return apiPostCreateAsync<ManufacturerModel, ManufacturerModel>(
+    table,
+    params,
+  );
+}
+
+export async function updateManufacturerAsync(
+  id: number,
+  params: ManufacturerModel,
+) {
+  return apiPutUpdateAsync<ManufacturerModel, ManufacturerModel>(
+    table,
+    id,
     params,
   );
 }
