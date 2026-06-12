@@ -11,6 +11,7 @@ interface UserContextType {
   setErrors: React.Dispatch<React.SetStateAction<string[] | null>>;
   okMessage: string;
   setOkMessage: React.Dispatch<React.SetStateAction<string>>;
+  clearErrors: () => void;
 }
 export type { UserContextType };
 

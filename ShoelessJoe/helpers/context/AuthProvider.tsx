@@ -64,6 +64,11 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
     await removeItem("token");
     await removeItem("refreshToken");
   }, []);
+
+  const clearErrors = () => {
+    setErrors([]);
+  };
+
   const value = useMemo(
     () => ({
       token,
@@ -73,6 +78,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
       logout,
       errors,
       setErrors,
+      clearErrors,
       okMessage,
       setOkMessage,
     }),
