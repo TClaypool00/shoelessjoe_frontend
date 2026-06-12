@@ -233,6 +233,7 @@ export default function CreateScreen() {
           setModelDropDown={setModelDropDown}
           manufacterDropDown={manufacterDropDown}
           manufacterId={watch("manufactererId")}
+          setNoModelsFoundMessage={setNoModelsFoundMessage}
         />
       </Modal>
       {/* Parent Container */}
