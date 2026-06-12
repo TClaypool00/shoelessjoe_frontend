@@ -16,7 +16,7 @@ import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { LoginModel } from "@/models/LoginModel";
 import { isUserModel } from "@/models/UserModel";
 import { createAsync, loginAsync } from "@/services/UserService";
-import { mobileStyles } from "@/styles/styles";
+import { currentStyles, mobileStyles } from "@/styles/styles";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
@@ -40,8 +40,9 @@ type RegisterFormData = {
 
 const RegisterScreen = () => {
   const scrollViewRef = useRef<ScrollView | null>(null);
-  const { login, setErrors, setOkMessage } = useAuth();
+  const { login, setErrors, setOkMessage, clearErrors } = useAuth();
   const { width } = useWindowDimensions();
+  const styles = currentStyles(width);
 
   const {
     handleSubmit: handleLoginSubmit,
@@ -59,7 +60,7 @@ const RegisterScreen = () => {
   } = useForm<RegisterFormData>();
 
   async function onLoginSubmit(data: LoginModel): Promise<void> {
-    setErrors([]);
+    clearErrors();
 
     const response = await loginAsync(data);
 
@@ -77,7 +78,7 @@ const RegisterScreen = () => {
     }
 
     setOkMessage(values.emptyString);
-    setErrors([]);
+    clearErrors();
 
     const response = await createAsync(data);
 
@@ -109,12 +110,12 @@ const RegisterScreen = () => {
 
   return (
     <BasePage>
-      <ThemedView style={isMobile(width) ? null : mobileStyles.pageContainer}>
+      <ThemedView style={styles.pageContainer}>
         <ThemedView
           style={
             isMobile(width)
               ? null
-              : [mobileStyles.centeredDivs, registerStyles.registerDivs]
+              : [styles.centeredDivs, registerStyles.registerDivs]
           }
         >
           <ThemedText type="title" style={mobileStyles.h1}>
@@ -177,7 +178,7 @@ const RegisterScreen = () => {
 
           <Button
             buttonText={values.login.title}
-            buttonStyles={mobileStyles.button}
+            buttonStyles={[styles.button, { marginTop: 100 }]}
             onPress={handleLoginSubmit(onLoginSubmit)}
           />
         </ThemedView>
@@ -186,7 +187,7 @@ const RegisterScreen = () => {
             registerStyles.registerContainer,
             isMobile(width)
               ? null
-              : [mobileStyles.centeredDivs, registerStyles.registerDivs],
+              : [styles.centeredDivs, registerStyles.registerDivs],
           ]}
         >
           <ThemedText type="title" style={mobileStyles.h1}>
@@ -367,7 +368,7 @@ const RegisterScreen = () => {
 
           <Button
             buttonText={values.register.title}
-            buttonStyles={mobileStyles.button}
+            buttonStyles={[styles.button, { marginTop: 100 }]}
             onPress={handleRegisterSubmit(onRegisterSubmit)}
           />
         </ThemedView>
