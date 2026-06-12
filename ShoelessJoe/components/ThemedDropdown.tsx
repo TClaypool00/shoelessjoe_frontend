@@ -1,4 +1,3 @@
-import { DropdownItem } from "@/models/DropdownItem";
 import { currentStyles } from "@/styles/styles";
 import {
   StyleProp,
@@ -10,10 +9,12 @@ import { Dropdown } from "react-native-element-dropdown";
 
 interface ThemedDropdownItemProps {
   readonly onChange: (item: any) => void;
-  readonly data: DropdownItem[];
+  readonly data: any[];
   readonly placeholder?: string;
   readonly value: any;
   readonly dropDownStyles?: StyleProp<ViewStyle>;
+  readonly labelField: string | number | symbol;
+  readonly valueField?: string | number | symbol;
 }
 
 const ThemedDropdown = ({
@@ -22,6 +23,8 @@ const ThemedDropdown = ({
   value,
   placeholder = "Select an option",
   dropDownStyles,
+  labelField,
+  valueField = labelField,
 }: ThemedDropdownItemProps) => {
   const isDarkMode = useColorScheme() === "dark";
   const { width } = useWindowDimensions();
@@ -29,8 +32,8 @@ const ThemedDropdown = ({
 
   return (
     <Dropdown
-      labelField="value"
-      valueField="key"
+      labelField={labelField}
+      valueField={valueField}
       data={data}
       placeholder={placeholder}
       value={value}
