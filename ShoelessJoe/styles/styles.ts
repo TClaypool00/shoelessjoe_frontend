@@ -42,7 +42,6 @@ export const mobileStyles = StyleSheet.create({
     marginTop: 50,
   },
   dropDown: {
-    marginHorizontal: 10,
     padding: 10,
     height: 50,
     marginBottom: 20,
