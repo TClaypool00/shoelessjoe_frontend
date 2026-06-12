@@ -8,7 +8,7 @@ import {
 } from "@/services/ManufacturerService";
 import { desktopStyles, mobileStyles } from "@/styles/styles";
 import { Checkbox } from "expo-checkbox";
-import React from "react";
+import React, { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import values from "../../app.json";
@@ -40,6 +40,7 @@ const ManufacterInfo = ({
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<ManufacturerModel>();
   const heading = (create ? "Create" : "Update") + " Manufacter";
@@ -68,6 +69,14 @@ const ManufacterInfo = ({
       setShowManufacterModal(false);
     }
   }
+
+  useEffect(() => {
+    function fillData() {
+      setValue("isActive", true);
+    }
+
+    fillData();
+  }, [setValue]);
 
   return (
     <>
@@ -103,19 +112,21 @@ const ManufacterInfo = ({
           message={errors.manufacturerName.message}
         />
       )}
-      <Controller
-        name="isActive"
-        control={control}
-        defaultValue={true}
-        render={({ field: { onChange, value } }) => (
-          <View
-            style={[desktopStyles.sideBySide, { justifyContent: "center" }]}
-          >
-            <ThemedText style={{ marginRight: 8 }}>Active?</ThemedText>
-            <Checkbox value={value} onValueChange={onChange} />
-          </View>
-        )}
-      />
+      {create === false && (
+        <Controller
+          name="isActive"
+          control={control}
+          defaultValue={true}
+          render={({ field: { onChange, value } }) => (
+            <View
+              style={[desktopStyles.sideBySide, { justifyContent: "center" }]}
+            >
+              <ThemedText style={{ marginRight: 8 }}>Active?</ThemedText>
+              <Checkbox value={value} onValueChange={onChange} />
+            </View>
+          )}
+        />
+      )}
 
       <Button
         buttonText="Submit"

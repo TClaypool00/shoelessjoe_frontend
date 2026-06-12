@@ -76,9 +76,15 @@ const ModelInfo = ({
   }
 
   useEffect(() => {
+    function fillData() {
+      setValue("isActive", true);
+    }
+
     if (manufacterId) {
       setValue("manufacturerId", manufacterId);
     }
+
+    fillData();
   }, [manufacterId, setValue]);
 
   return (
@@ -148,19 +154,21 @@ const ModelInfo = ({
         />
       )}
 
-      <Controller
-        name="isActive"
-        control={control}
-        defaultValue={true}
-        render={({ field: { onChange, value } }) => (
-          <View
-            style={[desktopStyles.sideBySide, { justifyContent: "center" }]}
-          >
-            <ThemedText style={{ marginRight: 8 }}>Active?</ThemedText>
-            <Checkbox value={value} onValueChange={onChange} />
-          </View>
-        )}
-      />
+      {create === false && (
+        <Controller
+          name="isActive"
+          control={control}
+          defaultValue={true}
+          render={({ field: { onChange, value } }) => (
+            <View
+              style={[desktopStyles.sideBySide, { justifyContent: "center" }]}
+            >
+              <ThemedText style={{ marginRight: 8 }}>Active?</ThemedText>
+              <Checkbox value={value} onValueChange={onChange} />
+            </View>
+          )}
+        />
+      )}
 
       <Button
         buttonText="Submit"
