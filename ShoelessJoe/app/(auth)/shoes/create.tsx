@@ -2,22 +2,31 @@ import Button from "@/components/Button";
 import MinusButton from "@/components/buttons/MinusButton";
 import PlusButton from "@/components/buttons/PlusButton";
 import ErrorMessage from "@/components/ErrorMessage";
+import Modal from "@/components/Modal";
 import BasePage from "@/components/pages/BasePage";
+import ManufacterInfo from "@/components/pages/ManufacterInfo";
+import ModelInfo from "@/components/pages/ModelInfo";
 import RequiredStar from "@/components/RequiredStar";
 import { ThemedText } from "@/components/themed-text";
 import ThemedDropdown from "@/components/ThemedDropdown";
 import ThemedNumberInput from "@/components/ThemedNumberInput";
 import ThemedTextInput from "@/components/ThemedTextInput";
+import { getErrors } from "@/helpers/axiosHelper";
 import { useAuth } from "@/helpers/context/AuthProvider";
 import { isLargerThanTablet, isMobile } from "@/helpers/demisionHelper";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
-import { DropdownItem } from "@/models/DropdownItem";
 import { FileModel } from "@/models/FileModel";
+import { FootOptionModel } from "@/models/FootOptionModel";
+import { ManufacturerModel } from "@/models/ManufactureModel";
+import { ModelModel } from "@/models/ModelModel";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
+import { getActiveFootOptionsAsync } from "@/services/FootOptionService";
+import { getActiveManufacturersAsync } from "@/services/ManufacturerService";
+import { getActiveModelsAsync } from "@/services/ModelService";
 import { currentStyles, desktopStyles, mobileStyles } from "@/styles/styles";
 import { Checkbox } from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Control,
   Controller,
@@ -52,23 +61,24 @@ export default function CreateScreen() {
   } = useForm<ShoeCollectionModel>();
 
   const { width, height } = useWindowDimensions();
-  const { setErrors } = useAuth();
+  const { setErrors, clearErrors } = useAuth();
+  const [showManufacterModal, setShowManufacterModal] = useState(false);
+  const [showModelModal, setShowModelModal] = useState(false);
+  const [manufacterDropDown, setManufacterDropDown] = useState<
+    ManufacturerModel[]
+  >([]);
+  const [footOptionsDropDown, setFootOptionsDropDown] = useState<
+    FootOptionModel[]
+  >([]);
+  const [modelDropDown, setModelDropDown] = useState<ModelModel[]>([]);
+  const [noManufactersFoundMessage, setNoManufactersFoundMessage] = useState(
+    values.emptyString,
+  );
+  const [noModelsFoundMessage, setNoModelsFoundMessage] = useState(
+    values.emptyString,
+  );
+
   const styles = currentStyles(width);
-
-  const manufacterData: DropdownItem[] = [
-    { key: "1", value: "Nick" },
-    { key: "2", value: "dssd" },
-  ];
-
-  const modelData: DropdownItem[] = [
-    { key: "1", value: "Model 1" },
-    { key: "2", value: "Model 2" },
-  ];
-
-  const footOptionData: DropdownItem[] = [
-    { key: "1", value: "Right" },
-    { key: "2", value: "Left" },
-  ];
 
   const {
     fields: shoesFields,
@@ -85,9 +95,20 @@ export default function CreateScreen() {
     remove: removeFile,
   } = useFieldArray({ control: control, name: "files" });
 
-  function addShoe() {
+  async function addShoe() {
     if (shoesFields.length < 2) {
       appendShoe({});
+    }
+
+    if (footOptionsDropDown.length === 0) {
+      clearErrors();
+
+      try {
+        let result = await getActiveFootOptionsAsync();
+        setFootOptionsDropDown(result);
+      } catch (error: any) {
+        setErrors(getErrors(error));
+      }
     }
   }
 
@@ -115,13 +136,15 @@ export default function CreateScreen() {
 
     let result;
 
-    if (useLibrary) {
+    if (useLibrary === true) {
       result = await ImagePicker.launchImageLibraryAsync(options);
     } else {
       await ImagePicker.requestCameraPermissionsAsync();
 
       result = await ImagePicker.launchCameraAsync(options);
     }
+
+    console.log(result);
 
     if (!result.canceled && result.assets[0].fileName) {
       const localUri = result.assets[0].uri;
@@ -138,20 +161,80 @@ export default function CreateScreen() {
     }
   };
 
-  // useEffect(() => {
-  //   async function getManufacturersDropdown() {
-  //     const response = await getActiveManufacturersAsync();
+  async function handelManufacterDropDownChange(item: ManufacturerModel) {
+    clearErrors();
+    setModelDropDown([]);
 
-  //     if (axios.isAxiosError<AxiosBackendError>(response)) {
-  //       setErrors(getErrors(response));
-  //     }
-  //   }
+    let response;
 
-  //   getManufacturersDropdown();
-  // }, [setErrors]);
+    try {
+      response = await getActiveModelsAsync({
+        manufacturerId: item.manufacturerId,
+      });
+      setModelDropDown(response);
+      setNoModelsFoundMessage(values.emptyString);
+    } catch (error: any) {
+      console.log(error);
+      if (error.statusCode === 404) {
+        setNoModelsFoundMessage(error.message);
+      } else {
+        setErrors(getErrors(error));
+      }
+    }
+  }
+
+  useEffect(() => {
+    async function getManufacturersDropdown() {
+      try {
+        const response = await getActiveManufacturersAsync();
+        setManufacterDropDown(response);
+      } catch (error: any) {
+        if (error.statusCode === 404) {
+          setNoManufactersFoundMessage(error.message);
+        } else {
+          setErrors(getErrors(error));
+        }
+      }
+    }
+
+    clearErrors();
+    getManufacturersDropdown();
+  }, [setErrors, clearErrors]);
 
   return (
     <BasePage header="Create shoe">
+      {/* Manufacter create modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={showManufacterModal}
+        onRequestClose={() => {
+          setShowManufacterModal(!showManufacterModal);
+        }}
+      >
+        <ManufacterInfo
+          setShowManufacterModal={setShowManufacterModal}
+          setManufacterDropDown={setManufacterDropDown}
+          setNoManufactersFoundMessage={setNoManufactersFoundMessage}
+        />
+      </Modal>
+
+      {/* Model create modal */}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={showModelModal}
+        onRequestClose={() => {
+          setShowModelModal(!showModelModal);
+        }}
+      >
+        <ModelInfo
+          setShowModelModal={setShowModelModal}
+          setModelDropDown={setModelDropDown}
+          manufacterDropDown={manufacterDropDown}
+          manufacterId={watch("manufactererId")}
+        />
+      </Modal>
       {/* Parent Container */}
       <View style={styles.pageContainer}>
         {/* 1st child container */}
@@ -189,27 +272,38 @@ export default function CreateScreen() {
               isLargerThanTablet(width) ? { width: width } : undefined,
             ]}
           >
-            <Controller
-              control={control}
-              defaultValue={undefined}
-              name="manufactererId"
-              render={({ field: { onChange, value } }) => (
-                <ThemedDropdown
-                  data={manufacterData}
-                  value={value}
-                  onChange={onChange}
-                  dropDownStyles={styles.sideBySideChild}
-                />
-              )}
-              rules={{
-                required: valueIsRequiredMessage(
-                  values.shoeCollection.fields.manufacturer,
-                ),
-              }}
-            />
+            {noManufactersFoundMessage === values.emptyString ? (
+              <Controller
+                control={control}
+                defaultValue={undefined}
+                name="manufactererId"
+                render={({ field: { onChange, value } }) => (
+                  <ThemedDropdown
+                    data={manufacterDropDown}
+                    value={value}
+                    onChange={(item: ManufacturerModel) => {
+                      onChange(item.manufacturerId);
+                      handelManufacterDropDownChange(item);
+                    }}
+                    labelField="manufacturerName"
+                    valueField="manufacturerId"
+                    dropDownStyles={styles.sideBySideChild}
+                  />
+                )}
+                rules={{
+                  required: valueIsRequiredMessage(
+                    values.shoeCollection.fields.manufacturer,
+                  ),
+                }}
+              />
+            ) : (
+              <ThemedText style={mobileStyles.text}>
+                {noManufactersFoundMessage}
+              </ThemedText>
+            )}
             <Button
               buttonText="Add Manufacter"
-              onPress={() => console.log("hello")}
+              onPress={() => setShowManufacterModal(true)}
               buttonStyles={[styles.alignLeft, styles.sideBySideChild]}
             />
           </View>
@@ -243,27 +337,35 @@ export default function CreateScreen() {
                 <RequiredStar />
               </ThemedText>
               <View style={[styles.sideBySide]}>
-                <Controller
-                  control={control}
-                  defaultValue={undefined}
-                  name="modelId"
-                  render={({ field: { onChange, value } }) => (
-                    <ThemedDropdown
-                      data={modelData}
-                      value={value}
-                      onChange={onChange}
-                      dropDownStyles={styles.secondSideBySideChild}
-                    />
-                  )}
-                  rules={{
-                    required: valueIsRequiredMessage(
-                      values.shoeCollection.fields.manufacturer,
-                    ),
-                  }}
-                />
+                {noModelsFoundMessage === values.emptyString ? (
+                  <Controller
+                    control={control}
+                    defaultValue={undefined}
+                    name="modelId"
+                    render={({ field: { onChange, value } }) => (
+                      <ThemedDropdown
+                        data={modelDropDown}
+                        value={value}
+                        onChange={onChange}
+                        labelField="name"
+                        valueField="modelId"
+                        dropDownStyles={styles.secondSideBySideChild}
+                      />
+                    )}
+                    rules={{
+                      required: valueIsRequiredMessage(
+                        values.shoeCollection.fields.manufacturer,
+                      ),
+                    }}
+                  />
+                ) : (
+                  <ThemedText style={mobileStyles.text}>
+                    {noModelsFoundMessage}
+                  </ThemedText>
+                )}
                 <Button
                   buttonText="Add Model"
-                  onPress={() => console.log("hello 1")}
+                  onPress={() => setShowModelModal(true)}
                   buttonStyles={[
                     styles.alignLeft,
                     styles.secondSideBySideChild,
@@ -351,9 +453,11 @@ export default function CreateScreen() {
                   render={({ field: { onChange, value } }) => (
                     <>
                       <ThemedDropdown
-                        data={footOptionData}
+                        data={footOptionsDropDown}
                         value={value}
                         onChange={onChange}
+                        valueField="footOptionId"
+                        labelField="name"
                         placeholder="Select a foot option"
                       />
                       <RequiredStar styles={styles.showOnlyOnPhones} />
