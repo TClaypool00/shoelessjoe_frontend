@@ -1,5 +1,6 @@
 import { CONFIG } from "@/config";
-import axios, { AxiosError } from "axios";
+import { RefreshTokenModel } from "@/models/RefreshTokenModel";
+import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
@@ -18,29 +19,37 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// api.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     if (error.response?.status === 401 && !error.config._retry) {
-//       error.config._retry = true;
-//       try {
-//         const model: RefreshTokenModel = {
-//           token: error.config.headers.Authorization,
-//           refreshToken: SecureStore.getItem("refreshToken"),
-//         };
-//         const { data } = await api.post("/users/refreshToken", model);
-//         const accessToken = data.accessToken;
-//         error.config.hearders.Authorization = `Bearer ${accessToken}`;
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401 && !error.config._retry) {
+      error.config._retry = true;
+      let token: string = error.config.headers.Authorization;
+      token = token.substring(token.indexOf("Bearer ") + "Bearer ".length);
 
-//         return api.request(error.config);
-//       } catch (refreshError) {
-//         console.log(refreshError);
+      const model: RefreshTokenModel = {
+        token: token,
+        refreshToken: getItem("refreshToken"),
+      };
+      const data = await api.post("/users/RefreshAccessToken", model);
+      const accessToken = data.data.token;
+      saveItem("token", accessToken);
 
-//         throw refreshError;
-//       }
-//     }
-//   },
-// );
+      if (
+        data.data.refreshToken !== undefined &&
+        getItem("refreshToken") !== data.data.refreshToken
+      ) {
+        saveItem("refreshToken", data.data.refreshToken);
+      }
+
+      error.config.headers.Authorization = `Bearer ${accessToken}`;
+    } else if (error.response.data) {
+      throw error.response.data;
+    } else {
+      throw new TypeError(error);
+    }
+  },
+);
 
 export function saveItem(key: string, value: string): void {
   if (Platform.OS === "web") {
@@ -66,27 +75,18 @@ export async function removeItem(key: string): Promise<void> {
   }
 }
 
-export function getErrors(error: AxiosError<unknown, any>): string[] {
+export function getErrors(error: any): string[] {
   const errorList: string[] = [];
 
-  if (axios.isAxiosError<AxiosBackendError>(error)) {
-    if (
-      error.response &&
-      Array.isArray(error.response.data) &&
-      error.response.data.every((item) => typeof item === "string")
-    ) {
-      const data = error.response.data;
-
-      for (const item of data) {
-        errorList.push(item);
-      }
-    } else if (
-      error.response &&
-      typeof error.response.data.message === "string"
-    ) {
-      errorList.push(error.response.data.message);
+  if (error) {
+    if (typeof error === "string") {
+      errorList.push(error);
+    } else if (Array.isArray(error)) {
+      errorList.push(...error.map((item) => String(item)));
+    } else if (typeof error.message === "string") {
+      errorList.push(error.message);
     } else {
-      throw new TypeError("Error Type has not been checked");
+      throw new TypeError("Not set");
     }
   }
 
@@ -94,8 +94,8 @@ export function getErrors(error: AxiosError<unknown, any>): string[] {
 }
 
 interface AxiosBackendError {
-  message: string | undefined;
-  status: number | undefined;
+  message?: string | string[];
+  status?: number;
 }
 
 export type { AxiosBackendError };
