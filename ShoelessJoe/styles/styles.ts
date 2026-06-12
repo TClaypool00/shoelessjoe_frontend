@@ -65,6 +65,26 @@ export const mobileStyles = StyleSheet.create({
   showOnlyOnPhones: {
     display: "none",
   },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.1)",
+  },
+  modalView: {
+    margin: 20,
+    borderRadius: 20,
+    padding: 35,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    width: "90%",
+    maxWidth: 600,
+    height: "90%",
+  },
 });
 
 export const sidewaysPhoneStyles = StyleSheet.create({
@@ -113,6 +133,12 @@ export const sidewaysPhoneStyles = StyleSheet.create({
     ...mobileStyles.showOnlyOnPhones,
     display: "flex",
   },
+  modalContainer: {
+    ...mobileStyles.modalContainer,
+  },
+  modalView: {
+    ...mobileStyles.modalView,
+  },
 });
 
 export const tabletStyles = StyleSheet.create({
@@ -122,7 +148,6 @@ export const tabletStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "transparent",
     gap: 30,
   },
   dropDown: {
@@ -162,6 +187,12 @@ export const tabletStyles = StyleSheet.create({
   },
   showOnlyOnPhones: {
     ...sidewaysPhoneStyles.showOnlyOnPhones,
+  },
+  modalContainer: {
+    ...sidewaysPhoneStyles.modalContainer,
+  },
+  modalView: {
+    ...sidewaysPhoneStyles.modalView,
   },
 });
 
@@ -203,6 +234,12 @@ export const desktopStyles = StyleSheet.create({
   },
   showOnlyOnPhones: {
     ...tabletStyles.showOnlyOnPhones,
+  },
+  modalContainer: {
+    ...tabletStyles.modalContainer,
+  },
+  modalView: {
+    ...tabletStyles.modalView,
   },
 });
 
