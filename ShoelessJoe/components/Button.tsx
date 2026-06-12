@@ -1,5 +1,6 @@
 import { currentStyles } from "@/styles/styles";
 import {
+  ColorValue,
   GestureResponderEvent,
   StyleProp,
   TextStyle,
@@ -16,6 +17,7 @@ interface ButtonProps {
   readonly buttonStyles?: StyleProp<ViewStyle>;
   readonly buttonTextStyles?: StyleProp<TextStyle>;
   readonly viewStyles?: StyleProp<ViewStyle>;
+  readonly backgroundColor?: ColorValue;
 }
 
 function Button({
@@ -24,6 +26,7 @@ function Button({
   buttonStyles,
   buttonTextStyles,
   viewStyles,
+  backgroundColor,
 }: ButtonProps) {
   const { width } = useWindowDimensions();
   const styles = currentStyles(width);
@@ -39,7 +42,14 @@ function Button({
         viewStyles,
       ]}
     >
-      <TouchableOpacity onPress={onPress} style={[styles.button, buttonStyles]}>
+      <TouchableOpacity
+        onPress={onPress}
+        style={[
+          styles.button,
+          buttonStyles,
+          { backgroundColor: backgroundColor },
+        ]}
+      >
         <ThemedText style={buttonTextStyles}>{buttonText}</ThemedText>
       </TouchableOpacity>
     </View>
