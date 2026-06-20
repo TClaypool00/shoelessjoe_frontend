@@ -5,6 +5,7 @@ const IndexScreen = () => {
   return (
     <BasePage header="Home">
       <ThemedLink link={"/shoes/create"}>Create shoe</ThemedLink>
+      <ThemedLink link={"/shoes"}>My shoes</ThemedLink>
     </BasePage>
   );
 };
