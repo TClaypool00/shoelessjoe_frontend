@@ -14,29 +14,15 @@ import {
 } from "@/helpers/regularExpression";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { LoginModel } from "@/models/LoginModel";
-import { isUserModel } from "@/models/UserModel";
+import { RegisterModel } from "@/models/RegisterModel";
 import { createAsync, loginAsync } from "@/services/UserService";
 import { currentStyles, mobileStyles } from "@/styles/styles";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
 import values from "../../app.json";
 import Button from "../../components/Button";
 import { useAuth } from "../../helpers/context/AuthProvider";
-
-type LoginFormData = {
-  email: string;
-  password: string;
-};
-
-type RegisterFormData = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phoneNumber: string;
-  password: string;
-  confirmPassword: string;
-};
 
 const RegisterScreen = () => {
   const scrollViewRef = useRef<ScrollView | null>(null);
@@ -49,7 +35,7 @@ const RegisterScreen = () => {
     control: loginControl,
     setValue: setLoginValues,
     formState: { errors: loginErrors },
-  } = useForm<LoginFormData>();
+  } = useForm<LoginModel>();
 
   const {
     handleSubmit: handleRegisterSubmit,
@@ -57,18 +43,16 @@ const RegisterScreen = () => {
     getValues: getRegisterValues,
     reset: registerReset,
     formState: { errors: registerErrors },
-  } = useForm<RegisterFormData>();
+  } = useForm<RegisterModel>();
 
   async function onLoginSubmit(data: LoginModel): Promise<void> {
     clearErrors();
 
-    const response = await loginAsync(data);
-
-    if (isUserModel(response)) {
+    try {
+      const response = await loginAsync(data);
       login(response);
-    } else {
-      const errorList = getErrors(response);
-      setErrors(errorList);
+    } catch (error: any) {
+      setErrors(getErrors(error));
     }
   }
 
@@ -80,23 +64,24 @@ const RegisterScreen = () => {
     setOkMessage(values.emptyString);
     clearErrors();
 
-    const response = await createAsync(data);
-
-    if (isUserModel(response)) {
+    try {
+      const response = await createAsync(data);
       setLoginValues("email", getRegisterValues("email"));
       registerReset();
 
       if (response.message) {
         setOkMessage(response.message);
       }
-
-      scrollTo(scrollViewRef);
-    } else {
-      const errors = getErrors(response);
-      setErrors(errors);
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    } finally {
       scrollTo(scrollViewRef);
     }
   }
+
+  useEffect(() => {
+    clearErrors();
+  }, [clearErrors]);
 
   const registerStyles = StyleSheet.create({
     registerContainer: {
