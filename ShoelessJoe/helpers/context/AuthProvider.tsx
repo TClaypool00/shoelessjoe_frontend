@@ -40,10 +40,14 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
   useEffect(() => {
     const token = getItem("token");
     const refreshToken = getItem("refreshToken");
+    const userid = getItem("userId");
 
     if (token && refreshToken) {
       setToken(token);
       setRefreshToken(refreshToken);
+      setUser({
+        userId: Number(userid),
+      });
     }
 
     setIsReady(true);
@@ -52,8 +56,12 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
   const login = useCallback((model: UserModel): void => {
     saveItem("token", String(model.token));
     saveItem("refreshToken", String(model.refreshToken));
+    saveItem("userId", String(model.userId));
     setToken(model.token);
     setRefreshToken(model.refreshToken);
+    setUser({
+      userId: model.userId,
+    });
   }, []);
 
   const logout = useCallback(async () => {
