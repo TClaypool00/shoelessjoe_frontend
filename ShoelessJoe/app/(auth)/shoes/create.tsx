@@ -86,7 +86,7 @@ export default function CreateScreen() {
     remove: removeShoe,
   } = useFieldArray({
     control: control,
-    name: "shoeViewModel",
+    name: "shoeViewModels",
   });
 
   const {
@@ -139,12 +139,16 @@ export default function CreateScreen() {
     if (useLibrary === true) {
       result = await ImagePicker.launchImageLibraryAsync(options);
     } else {
-      await ImagePicker.requestCameraPermissionsAsync();
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+      if (permission.granted === false) {
+        clearErrors();
+
+        setErrors(["Permission is required"]);
+      }
 
       result = await ImagePicker.launchCameraAsync(options);
     }
-
-    console.log(result);
 
     if (!result.canceled && result.assets[0].fileName) {
       const localUri = result.assets[0].uri;
@@ -197,9 +201,15 @@ export default function CreateScreen() {
       }
     }
 
+    function fillData() {
+      setValue("isActive", true);
+      setValue("dateCreated", undefined);
+    }
+
     clearErrors();
     getManufacturersDropdown();
-  }, [setErrors, clearErrors]);
+    fillData();
+  }, [setErrors, clearErrors, setValue]);
 
   return (
     <BasePage header="Create shoe">
@@ -347,7 +357,9 @@ export default function CreateScreen() {
                       <ThemedDropdown
                         data={modelDropDown}
                         value={value}
-                        onChange={onChange}
+                        onChange={(item: ModelModel) => {
+                          onChange(item.modelId);
+                        }}
                         labelField="name"
                         valueField="modelId"
                         dropDownStyles={styles.secondSideBySideChild}
@@ -397,7 +409,8 @@ export default function CreateScreen() {
                 </ThemedText>
                 <Controller
                   control={control}
-                  name={`shoeViewModel.${i}.nickName` as const}
+                  name={`shoeViewModels.${i}.nickName` as const}
+                  defaultValue={values.emptyString}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <ThemedTextInput
                       placeHolderValue={values.shoe.fields.nickName}
@@ -416,12 +429,10 @@ export default function CreateScreen() {
                 </ThemedText>
                 <Controller
                   control={control}
-                  name={`shoeViewModel.${i}.size` as const}
+                  defaultValue={0}
+                  name={`shoeViewModels.${i}.size` as const}
                   rules={{
-                    required: valueIsRequiredMessage(
-                      values.shoe.fields.size,
-                      i,
-                    ),
+                    required: valueIsRequiredMessage(values.shoe.fields.size),
                   }}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <>
@@ -436,6 +447,11 @@ export default function CreateScreen() {
                     </>
                   )}
                 />
+                {errors.shoeViewModels?.[i]?.size && (
+                  <ErrorMessage
+                    message={errors.shoeViewModels?.[i].size.message}
+                  />
+                )}
                 <ThemedText
                   style={[mobileStyles.text, styles.sideBySideChildText]}
                 >
@@ -444,11 +460,11 @@ export default function CreateScreen() {
                 </ThemedText>
                 <Controller
                   control={control}
-                  name={`shoeViewModel.${i}.footOptionId` as const}
+                  defaultValue={undefined}
+                  name={`shoeViewModels.${i}.footOptionId` as const}
                   rules={{
                     required: valueIsRequiredMessage(
                       values.shoe.fields.footOption,
-                      i,
                     ),
                   }}
                   render={({ field: { onChange, value } }) => (
@@ -456,7 +472,9 @@ export default function CreateScreen() {
                       <ThemedDropdown
                         data={footOptionsDropDown}
                         value={value}
-                        onChange={onChange}
+                        onChange={(item: FootOptionModel) => {
+                          onChange(item.footOptionId);
+                        }}
                         valueField="footOptionId"
                         labelField="name"
                         placeholder="Select a foot option"
@@ -465,6 +483,11 @@ export default function CreateScreen() {
                     </>
                   )}
                 />
+                {errors.shoeViewModels?.[i]?.footOptionId && (
+                  <ErrorMessage
+                    message={errors.shoeViewModels?.[i].footOptionId.message}
+                  />
+                )}
               </View>
             </React.Fragment>
           ))}
@@ -481,7 +504,7 @@ export default function CreateScreen() {
             />
           )}
 
-          {shoesFields.length === 2 && (
+          {shoesFields.length > 0 && (
             <Button
               buttonText="Submit"
               onPress={handleSubmit(onSubmit)}
