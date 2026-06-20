@@ -11,47 +11,38 @@ import { BaseParameters } from "@/models/parameters/BaseParameters";
 import { RefreshTokenModel } from "@/models/RefreshTokenModel";
 import { RegisterModel } from "@/models/RegisterModel";
 import { UserModel } from "@/models/UserModel";
-import { AxiosError } from "axios";
 
 const users = "users";
 
 export async function getAllAsync(
   params: BaseParameters,
-): Promise<UserModel[] | AxiosError> {
+): Promise<UserModel[]> {
   return apiGetAllAsync<UserModel[], BaseParameters>(users, params);
 }
 
-export async function getSingleAsync(
-  id: number,
-): Promise<UserModel | AxiosError> {
+export async function getSingleAsync(id: number): Promise<UserModel> {
   return apiGetSingleAsync<UserModel, null>(users, id);
 }
 
-export async function createAsync(
-  data: RegisterModel,
-): Promise<UserModel | AxiosError> {
+export async function createAsync(data: RegisterModel): Promise<UserModel> {
   return apiPostCreateAsync<UserModel, RegisterModel>(users, data);
 }
 
-export async function loginAsync(
-  data: LoginModel,
-): Promise<UserModel | AxiosError> {
+export async function loginAsync(data: LoginModel): Promise<UserModel> {
   return apiPostAsync<UserModel, LoginModel>(`${users}/login`, data);
 }
 
-export async function logOutAsync(
-  data: RefreshTokenModel,
-): Promise<string | AxiosError> {
+export async function logOutAsync(data: RefreshTokenModel): Promise<string> {
   return apiPostAsync<string, RefreshTokenModel>(`${users}/logout`, data);
 }
 
 export async function updateAsync(
   id: number,
   data: UserModel,
-): Promise<UserModel | AxiosError> {
+): Promise<UserModel> {
   return apiPutUpdateAsync(users, id, data);
 }
 
-export async function deleteAsync(id: number): Promise<string | AxiosError> {
+export async function deleteAsync(id: number): Promise<string> {
   return apiDeleteByIdAsync(users, id);
 }
