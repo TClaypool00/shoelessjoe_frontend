@@ -1,7 +1,7 @@
 import { UserModel } from "./UserModel";
 
 interface RegisterModel extends UserModel {
-  confirmPassword: string | null;
+  confirmPassword?: string;
 }
 
 export type { RegisterModel };

@@ -1,7 +1,7 @@
 import { BaseParameters } from "./BaseParameters";
 
 interface ShoeParameters extends BaseParameters {
-  shoeCollection: number | null;
+  shoeCollection?: number;
 }
 
 export type { ShoeParameters };

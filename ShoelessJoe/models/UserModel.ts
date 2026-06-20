@@ -5,19 +5,10 @@ import { RefreshTokenModel } from "./RefreshTokenModel";
 
 interface UserModel
   extends LoginModel, RefreshTokenModel, BaseModel, MessageModel {
-  userId: number | null;
-  firstName: string | null;
-  lastName: string | null;
-  phoneNumber: string | null;
-}
-
-export function isUserModel(object: any): object is UserModel {
-  return (
-    object !== null &&
-    typeof object === "object" &&
-    (typeof object.firstName === "string" || object.firstName === null) &&
-    (typeof object.userId === "number" || object.userId === null)
-  );
+  userId?: number;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
 }
 
 export type { UserModel };
