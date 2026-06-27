@@ -71,6 +71,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
 
     await removeItem("token");
     await removeItem("refreshToken");
+    await removeItem("userId");
   }, []);
 
   const clearErrors = () => {
