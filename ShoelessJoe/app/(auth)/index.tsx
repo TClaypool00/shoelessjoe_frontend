@@ -1,13 +1,16 @@
 import BasePage from "@/components/pages/BasePage";
-import ThemedLink from "@/components/ThemedLink";
+import { useAuth } from "@/helpers/context/AuthProvider";
+import { HomeScreenProps } from "@/models/TopTabParamList ";
+import { useEffect } from "react";
 
-const IndexScreen = () => {
-  return (
-    <BasePage header="Home">
-      <ThemedLink link={"/shoes/create"}>Create shoe</ThemedLink>
-      <ThemedLink link={"/shoes"}>My shoes</ThemedLink>
-    </BasePage>
-  );
+const Index = ({ navigation }: HomeScreenProps) => {
+  const { clearErrors } = useAuth();
+
+  useEffect(() => {
+    clearErrors();
+  }, [clearErrors]);
+
+  return <BasePage header="Home"></BasePage>;
 };
 
-export default IndexScreen;
+export default Index;

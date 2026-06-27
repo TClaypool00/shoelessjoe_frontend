@@ -1,16 +1,39 @@
 import { useAuth } from "@/helpers/context/AuthProvider";
-import { Redirect, Stack } from "expo-router";
+import { RootStackParamList } from "@/models/TopTabParamList ";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Redirect } from "expo-router";
+import Index from "./index";
+import ShoesScreen from "./shoes";
+import CreateScreen from "./shoes/create";
 
 export default function AppLayout() {
   const { token } = useAuth();
+  const Stack = createNativeStackNavigator<RootStackParamList>();
 
   if (!token) {
     return <Redirect href="/register" />;
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
-    </Stack>
+    <Stack.Navigator
+      initialRouteName="index"
+      screenOptions={{ headerShown: false }}
+    >
+      <Stack.Screen
+        name="index"
+        component={Index}
+        options={{ title: "Home" }}
+      />
+      <Stack.Screen
+        name="shoes/create"
+        component={CreateScreen}
+        options={{ title: "Create Shoe(s)" }}
+      />
+      <Stack.Screen
+        name="shoes/index"
+        component={ShoesScreen}
+        options={{ title: "My Shoes" }}
+      />
+    </Stack.Navigator>
   );
 }

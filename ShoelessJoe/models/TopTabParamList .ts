@@ -1,0 +1,16 @@
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+
+export type RootStackParamList = {
+  index: undefined;
+  "shoes/create": undefined;
+  "shoes/index": undefined;
+};
+
+export type HomeScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  "index"
+>;
+export type CreateShoesProps = NativeStackScreenProps<
+  RootStackParamList,
+  "shoes/create"
+>;

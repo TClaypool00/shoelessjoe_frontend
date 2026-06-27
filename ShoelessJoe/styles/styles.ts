@@ -84,6 +84,45 @@ export const mobileStyles = StyleSheet.create({
     maxWidth: 600,
     height: "90%",
   },
+  safeArea: {
+    backgroundColor: "#212529", // Bootstrap dark background color
+    width: "100%",
+    maxWidth: 500,
+  },
+  navbar: {
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#212529",
+  },
+  brandText: {
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  navLinks: {
+    alignItems: "center",
+  },
+  navButton: {},
+  linkText: {
+    color: "rgba(255, 255, 255, 0.55)", // Bootstrap dark nav link muted text color
+    fontSize: 16,
+  },
+  dropdownMenu: {
+    borderRadius: 6,
+    paddingVertical: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
+  dropdownRight: {},
+  dropdownItem: {
+    paddingVertical: 5,
+    alignItems: "center",
+  },
+  dropdownItemText: {
+    color: "rgba(255, 255, 255, 0.55)", // Bootstrap dark nav link muted text color
+  },
 });
 
 export const sidewaysPhoneStyles = StyleSheet.create({
@@ -137,6 +176,36 @@ export const sidewaysPhoneStyles = StyleSheet.create({
   },
   modalView: {
     ...mobileStyles.modalView,
+  },
+  safeArea: {
+    ...mobileStyles.safeArea,
+  },
+  navbar: {
+    ...mobileStyles.navbar,
+  },
+  brandText: {
+    ...mobileStyles.brandText,
+  },
+  navLinks: {
+    ...mobileStyles.navLinks,
+  },
+  navButton: {
+    ...mobileStyles.navButton,
+  },
+  linkText: {
+    ...mobileStyles.linkText,
+  },
+  dropdownMenu: {
+    ...mobileStyles.dropdownMenu,
+  },
+  dropdownRight: {
+    ...mobileStyles.dropdownRight,
+  },
+  dropdownItem: {
+    ...mobileStyles.dropdownItem,
+  },
+  dropdownItemText: {
+    ...mobileStyles.dropdownItemText,
   },
 });
 
@@ -193,6 +262,57 @@ export const tabletStyles = StyleSheet.create({
   modalView: {
     ...sidewaysPhoneStyles.modalView,
   },
+  safeArea: {
+    ...sidewaysPhoneStyles.safeArea,
+    paddingHorizontal: 10,
+    width: undefined,
+    maxWidth: undefined,
+  },
+  navbar: {
+    ...sidewaysPhoneStyles.navbar,
+    height: 56,
+    flexDirection: "row",
+  },
+  brandText: {
+    ...sidewaysPhoneStyles.brandText,
+  },
+  navLinks: {
+    ...sidewaysPhoneStyles.navLinks,
+    flexDirection: "row",
+    position: "relative",
+  },
+  navButton: {
+    ...sidewaysPhoneStyles.navButton,
+    marginLeft: 15,
+  },
+  linkText: {
+    ...sidewaysPhoneStyles.linkText,
+  },
+  dropdownMenu: {
+    ...sidewaysPhoneStyles.dropdownMenu,
+    position: "absolute",
+    top: 40, // Places the dropdown directly beneath the link trigger
+    left: 8,
+    elevation: 5, // Adds elevation for depth layering on Android
+    zIndex: 2000,
+    width: 140,
+    backgroundColor: "#ffffff",
+  },
+  dropdownRight: {
+    ...sidewaysPhoneStyles.dropdownRight,
+    left: "auto",
+    right: 0, // Aligns right-side menus neatly to prevent screen overflow
+  },
+  dropdownItem: {
+    ...sidewaysPhoneStyles.dropdownItem,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignSelf: undefined,
+  },
+  dropdownItemText: {
+    ...sidewaysPhoneStyles.dropdownItemText,
+    color: undefined,
+  },
 });
 
 export const desktopStyles = StyleSheet.create({
@@ -239,6 +359,36 @@ export const desktopStyles = StyleSheet.create({
   },
   modalView: {
     ...tabletStyles.modalView,
+  },
+  safeArea: {
+    ...tabletStyles.safeArea,
+  },
+  navbar: {
+    ...tabletStyles.navbar,
+  },
+  brandText: {
+    ...tabletStyles.brandText,
+  },
+  navLinks: {
+    ...tabletStyles.navLinks,
+  },
+  navButton: {
+    ...tabletStyles.navButton,
+  },
+  linkText: {
+    ...tabletStyles.linkText,
+  },
+  dropdownMenu: {
+    ...tabletStyles.dropdownMenu,
+  },
+  dropdownRight: {
+    ...tabletStyles.dropdownRight,
+  },
+  dropdownItem: {
+    ...tabletStyles.dropdownItem,
+  },
+  dropdownItemText: {
+    ...tabletStyles.dropdownItemText,
   },
 });
 

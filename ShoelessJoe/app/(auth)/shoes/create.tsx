@@ -20,6 +20,7 @@ import { FootOptionModel } from "@/models/FootOptionModel";
 import { ManufacturerModel } from "@/models/ManufactureModel";
 import { ModelModel } from "@/models/ModelModel";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
+import { CreateShoesProps } from "@/models/TopTabParamList ";
 import { getActiveFootOptionsAsync } from "@/services/FootOptionService";
 import { getActiveManufacturersAsync } from "@/services/ManufacturerService";
 import { getActiveModelsAsync } from "@/services/ModelService";
@@ -51,7 +52,7 @@ interface FileComponentProps {
   readonly width: number;
 }
 
-export default function CreateScreen() {
+export default function CreateScreen({ navigation }: CreateShoesProps) {
   const {
     control,
     setValue,

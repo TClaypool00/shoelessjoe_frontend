@@ -1,9 +1,14 @@
 import { useAuth } from "@/helpers/context/AuthProvider";
 import { desktopStyles, mobileStyles } from "@/styles/styles";
-import { ScrollView, StyleProp, View, ViewStyle } from "react-native";
+import {
+  ScrollView,
+  StyleProp,
+  View,
+  ViewStyle
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Button from "../Button";
 import ErrorList from "../ErrorList";
+import Nav from "../navbar/Nav";
 import OKMessage from "../OKMessage";
 import { ThemedText } from "../themed-text";
 
@@ -20,27 +25,17 @@ const BasePage = ({
   scrollViewRef,
   style,
 }: BasePageProps) => {
-  const { errors, okMessage, logout, token } = useAuth();
+  const { errors, okMessage, token } = useAuth();
 
   return (
-    <ScrollView style={[style, mobileStyles.cotainer]} ref={scrollViewRef}>
-      <SafeAreaView>
+    <ScrollView style={style} ref={scrollViewRef}>
+      {token && <Nav />}
+      <SafeAreaView style={mobileStyles.cotainer}>
         <View style={desktopStyles.sideBySide}>
           {header && (
             <ThemedText type="title" style={mobileStyles.h1}>
               {header}
             </ThemedText>
-          )}
-          {token && (
-            <Button
-              buttonStyles={{
-                alignSelf: "flex-end",
-                width: 100,
-                height: 40,
-              }}
-              buttonText="Logout"
-              onPress={logout}
-            />
           )}
         </View>
         <ErrorList errors={errors} />
