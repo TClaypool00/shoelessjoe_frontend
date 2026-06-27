@@ -97,5 +97,28 @@
     "sideways": 650,
     "tabletWidth": 768,
     "desktopWidth": 1200
+  },
+  "navbar": {
+    "pages": [
+      {
+        "name": "Logout",
+        "link": null,
+        "items": null
+      },
+      {
+        "name": "Shoes",
+        "link": null,
+        "items": [
+          {
+            "name": "My Shoes",
+            "link": "shoes/index"
+          },
+          {
+            "name": "Create Shoes",
+            "link": "shoes/create"
+          }
+        ]
+      }
+    ]
   }
 }
