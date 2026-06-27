@@ -1,6 +1,5 @@
 import BasePage from "@/components/pages/BasePage";
 import { ThemedText } from "@/components/themed-text";
-import ThemedLink from "@/components/ThemedLink";
 import { getErrors } from "@/helpers/axiosHelper";
 import { useAuth } from "@/helpers/context/AuthProvider";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
@@ -43,10 +42,7 @@ export default function ShoesScreen() {
       ) : (
         <>
           <ThemedText>{message}</ThemedText>
-          <ThemedText>
-            Create shoe(s) by clicking
-            <ThemedLink link={"/shoes/create"}> here!</ThemedLink>
-          </ThemedText>
+          <ThemedText>Create shoe(s) by clicking</ThemedText>
         </>
       )}
     </BasePage>

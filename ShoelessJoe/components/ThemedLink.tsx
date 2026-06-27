@@ -1,24 +1,18 @@
-import { useTheme } from "@react-navigation/native";
-import { Href, Link } from "expo-router";
 import React from "react";
 import { StyleProp, TextStyle } from "react-native";
+import { ThemedText } from "./themed-text";
 
 interface ThemedLinkProps {
-  link: Href;
   children?: React.ReactNode;
   style?: StyleProp<TextStyle>;
+  onPress?: () => void;
 }
 
-const ThemedLink = ({ link, children, style }: ThemedLinkProps) => {
-  const { colors } = useTheme();
-
+const ThemedLink = ({ children, style, onPress }: ThemedLinkProps) => {
   return (
-    <Link
-      href={link}
-      style={[{ color: colors.primary, fontWeight: "bold" }, style]}
-    >
+    <ThemedText onPress={onPress} style={style}>
       {children}
-    </Link>
+    </ThemedText>
   );
 };
 
