@@ -1,10 +1,19 @@
+import { AxiosResponse } from "axios";
 import api from "./axiosHelper";
+
+const JSONHeader = { "Content-Type": "application/json" };
+const multipartHeaders = {
+  "Content-Type": "multipart/form-data",
+};
 
 export const apiGetAsync = async <T, P>(
   url: string,
   params?: P,
 ): Promise<T> => {
-  const response = await api.get<T>(url, { params: params });
+  const response = await api.get<T>(url, {
+    params: params,
+    headers: JSONHeader,
+  });
   return response.data;
 };
 
@@ -27,8 +36,22 @@ export const apiGetSingleAsync = <T, P>(
   return apiGetAsync<T, P>(`${table}/${id}`, params);
 };
 
-export const apiPostAsync = async <T, D>(url: string, data?: D): Promise<T> => {
-  const response = await api.post<T>(url, data);
+export const apiPostAsync = async <T, D>(
+  url: string,
+  data?: D,
+  hasPictures?: boolean,
+): Promise<T> => {
+  let response: AxiosResponse<T, any>;
+
+  if (hasPictures && hasPictures === true) {
+    response = await api.post<T>(url, data, {
+      headers: multipartHeaders,
+    });
+  } else {
+    response = await api.post<T>(url, data, {
+      headers: JSONHeader,
+    });
+  }
 
   return response.data;
 };
@@ -36,12 +59,15 @@ export const apiPostAsync = async <T, D>(url: string, data?: D): Promise<T> => {
 export const apiPostCreateAsync = <T, D>(
   table: string,
   data: D,
+  hasPictures?: boolean,
 ): Promise<T> => {
-  return apiPostAsync<T, D>(`${table}/`, data);
+  return apiPostAsync<T, D>(`${table}/`, data, hasPictures);
 };
 
 export const apiPutAsync = async <T, D>(url: string, data?: D): Promise<T> => {
-  const response = await api.put<T>(url, data);
+  const response = await api.put<T>(url, data, {
+    headers: JSONHeader,
+  });
 
   return response.data;
 };
@@ -58,7 +84,9 @@ export const apiDeleteByIdAsync = async <T>(
   table: string,
   id: number,
 ): Promise<T> => {
-  const response = await api.delete<T>(`${table}/${id}`);
+  const response = await api.delete<T>(`${table}/${id}`, {
+    headers: JSONHeader,
+  });
 
   return response.data;
 };
