@@ -60,7 +60,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
     setToken(model.token);
     setRefreshToken(model.refreshToken);
     setUser({
-      userId: model.userId,
+      userId: Number(model.userId),
     });
   }, []);
 

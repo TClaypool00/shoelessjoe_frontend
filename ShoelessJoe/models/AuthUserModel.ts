@@ -1,5 +1,5 @@
 interface AuthUserModel {
-  userId?: number;
+  userId: number;
   firstName?: string;
   lastName?: string;
 }
