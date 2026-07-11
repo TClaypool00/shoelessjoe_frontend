@@ -4,7 +4,7 @@ import { MessageModel } from "./MessageModel";
 import { ShoeModel } from "./ShoeModel";
 
 interface ShoeCollectionModel extends BaseModel, MessageModel {
-  readonly shoeCollectionId?: number;
+  shoeCollectionId?: number;
   readonly nickName?: string;
   readonly modelId?: number;
   readonly modelName?: string;
@@ -13,7 +13,7 @@ interface ShoeCollectionModel extends BaseModel, MessageModel {
   readonly userId?: number;
   readonly userDisplayName?: string;
   readonly files?: FileModel[];
-  readonly shoeViewModels: ShoeModel[];
+  readonly shoes: ShoeModel[];
   //TODO: Need to model and manufacter drop downs data
 }
 
