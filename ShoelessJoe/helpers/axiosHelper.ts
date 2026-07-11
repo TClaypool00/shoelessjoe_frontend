@@ -42,6 +42,8 @@ api.interceptors.response.use(
       }
 
       error.config.headers.Authorization = `Bearer ${accessToken}`;
+
+      return api.request(error.config);
     } else if (error.response.data) {
       throw error.response.data;
     } else {
