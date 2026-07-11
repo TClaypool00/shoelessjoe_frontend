@@ -36,6 +36,15 @@ export async function logOutAsync(data: RefreshTokenModel): Promise<string> {
   return apiPostAsync<string, RefreshTokenModel>(`${users}/logout`, data);
 }
 
+export async function refreshTokenAsync(
+  data: RefreshTokenModel,
+): Promise<RefreshTokenModel> {
+  return apiPostAsync<RefreshTokenModel, RefreshTokenModel>(
+    `${users}/RefreshAccessToken`,
+    data,
+  );
+}
+
 export async function updateAsync(
   id: number,
   data: UserModel,
