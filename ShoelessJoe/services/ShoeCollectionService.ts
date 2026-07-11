@@ -12,9 +12,13 @@ export function getAllShoeCollectionsAsync(params?: ShoeCollectionParameters) {
   >(table, params);
 }
 
-export function createShoeCollectionAsync(body: ShoeCollectionModel) {
-  return apiPostCreateAsync<ShoeCollectionModel, ShoeCollectionModel>(
+export function createShoeCollectionAsync(
+  body: FormData,
+  hasPictures?: boolean,
+) {
+  return apiPostCreateAsync<ShoeCollectionModel, FormData>(
     table,
     body,
+    hasPictures,
   );
 }

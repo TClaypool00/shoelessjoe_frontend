@@ -24,6 +24,7 @@ import { CreateShoesProps } from "@/models/TopTabParamList ";
 import { getActiveFootOptionsAsync } from "@/services/FootOptionService";
 import { getActiveManufacturersAsync } from "@/services/ManufacturerService";
 import { getActiveModelsAsync } from "@/services/ModelService";
+import { createShoeCollectionAsync } from "@/services/ShoeCollectionService";
 import { currentStyles, desktopStyles, mobileStyles } from "@/styles/styles";
 import { Checkbox } from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
@@ -36,7 +37,7 @@ import {
   useForm,
   UseFormWatch,
 } from "react-hook-form";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { Platform, ScrollView, useWindowDimensions, View } from "react-native";
 import values from "../../../app.json";
 
 interface FileComponentProps {
@@ -52,7 +53,9 @@ interface FileComponentProps {
   readonly width: number;
 }
 
-export default function CreateScreen({ navigation }: CreateShoesProps) {
+export default function CreateScreen({
+  navigation,
+}: Readonly<CreateShoesProps>) {
   const {
     control,
     setValue,
@@ -62,7 +65,7 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
   } = useForm<ShoeCollectionModel>();
 
   const { width, height } = useWindowDimensions();
-  const { setErrors, clearErrors } = useAuth();
+  const { setErrors, clearErrors, setOkMessage, user } = useAuth();
   const [showManufacterModal, setShowManufacterModal] = useState(false);
   const [showModelModal, setShowModelModal] = useState(false);
   const [manufacterDropDown, setManufacterDropDown] = useState<
@@ -87,7 +90,7 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
     remove: removeShoe,
   } = useFieldArray({
     control: control,
-    name: "shoeViewModels",
+    name: "shoes",
   });
 
   const {
@@ -98,7 +101,11 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
 
   async function addShoe() {
     if (shoesFields.length < 2) {
-      appendShoe({});
+      appendShoe({
+        isActive: true,
+        shoeId: 0,
+        shoeCollectionId: 0,
+      });
     }
 
     if (footOptionsDropDown.length === 0) {
@@ -106,7 +113,10 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
 
       try {
         let result = await getActiveFootOptionsAsync();
-        setFootOptionsDropDown(result);
+
+        if (result.viewModels) {
+          setFootOptionsDropDown(result.viewModels);
+        }
       } catch (error: any) {
         setErrors(getErrors(error));
       }
@@ -114,15 +124,33 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
   }
 
   function removeFileModel(index: number) {
-    setValue(`files.${index}.file.fileName` as const, undefined);
-    setValue(`files.${index}.file.uri` as const, undefined);
-    setValue(`files.${index}.file.type` as const, undefined);
+    setValue(`files.${index}.file` as const, undefined);
+    setValue(`files.${index}.isActive` as const, undefined);
 
     removeFile(index);
   }
 
-  function onSubmit(data: ShoeCollectionModel) {
-    console.log(data);
+  async function onSubmit(data: ShoeCollectionModel) {
+    try {
+      clearErrors();
+
+      if (!data.shoeCollectionId) {
+        data.shoeCollectionId = 0;
+      }
+
+      const formData = new FormData();
+
+      formData.fillShoeCollection(data);
+
+      const response = await createShoeCollectionAsync(formData, true);
+
+      if (response.message) {
+        setOkMessage(response.message);
+        navigation.navigate("shoes/index");
+      }
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    }
   }
 
   const options: ImagePicker.ImagePickerOptions = {
@@ -151,18 +179,18 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
       result = await ImagePicker.launchCameraAsync(options);
     }
 
-    if (!result.canceled && result.assets[0].fileName) {
-      const localUri = result.assets[0].uri;
-      const filename = localUri.split("/").pop();
+    if (!result.canceled) {
+      if (Platform.OS === "web") {
+        setValue(`files.${index}.file`, result.assets[0].file);
+      } else {
+        setValue(`files.${index}.file`, {
+          uri: result.assets[0].uri,
+          name: result.assets[0].fileName,
+          type: result.assets[0].mimeType,
+        } as any);
+      }
 
-      // Infer the type of the image
-      const match = /\.(\w+)$/.exec(String(filename));
-      const type = match ? `image/${match[1]}` : `image`;
-
-      setValue(`files.${index}.file.fileName`, result.assets[0].fileName);
-
-      setValue(`files.${index}.file.uri`, result.assets[0].uri);
-      setValue(`files.${index}.file.type`, type);
+      setValue(`files.${index}.isActive`, true);
     }
   };
 
@@ -176,10 +204,11 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
       response = await getActiveModelsAsync({
         manufacturerId: item.manufacturerId,
       });
-      setModelDropDown(response);
+      if (response.viewModels) {
+        setModelDropDown(response.viewModels);
+      }
       setNoModelsFoundMessage(values.emptyString);
     } catch (error: any) {
-      console.log(error);
       if (error.statusCode === 404) {
         setNoModelsFoundMessage(error.message);
       } else {
@@ -192,7 +221,10 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
     async function getManufacturersDropdown() {
       try {
         const response = await getActiveManufacturersAsync();
-        setManufacterDropDown(response);
+
+        if (response.viewModels) {
+          setManufacterDropDown(response.viewModels);
+        }
       } catch (error: any) {
         if (error.statusCode === 404) {
           setNoManufactersFoundMessage(error.message);
@@ -205,12 +237,14 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
     function fillData() {
       setValue("isActive", true);
       setValue("dateCreated", undefined);
+      setValue("userId", user?.userId);
+      setValue("shoeCollectionId", 0);
     }
 
     clearErrors();
     getManufacturersDropdown();
     fillData();
-  }, [setErrors, clearErrors, setValue]);
+  }, [setErrors, clearErrors, setValue, user]);
 
   return (
     <BasePage header="Create shoe">
@@ -410,7 +444,7 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
                 </ThemedText>
                 <Controller
                   control={control}
-                  name={`shoeViewModels.${i}.nickName` as const}
+                  name={`shoes.${i}.nickName` as const}
                   defaultValue={values.emptyString}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <ThemedTextInput
@@ -431,7 +465,7 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
                 <Controller
                   control={control}
                   defaultValue={0}
-                  name={`shoeViewModels.${i}.size` as const}
+                  name={`shoes.${i}.size` as const}
                   rules={{
                     required: valueIsRequiredMessage(values.shoe.fields.size),
                   }}
@@ -448,10 +482,8 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
                     </>
                   )}
                 />
-                {errors.shoeViewModels?.[i]?.size && (
-                  <ErrorMessage
-                    message={errors.shoeViewModels?.[i].size.message}
-                  />
+                {errors.shoes?.[i]?.size && (
+                  <ErrorMessage message={errors.shoes?.[i].size.message} />
                 )}
                 <ThemedText
                   style={[mobileStyles.text, styles.sideBySideChildText]}
@@ -462,7 +494,7 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
                 <Controller
                   control={control}
                   defaultValue={undefined}
-                  name={`shoeViewModels.${i}.footOptionId` as const}
+                  name={`shoes.${i}.footOptionId` as const}
                   rules={{
                     required: valueIsRequiredMessage(
                       values.shoe.fields.footOption,
@@ -484,9 +516,9 @@ export default function CreateScreen({ navigation }: CreateShoesProps) {
                     </>
                   )}
                 />
-                {errors.shoeViewModels?.[i]?.footOptionId && (
+                {errors.shoes?.[i]?.footOptionId && (
                   <ErrorMessage
-                    message={errors.shoeViewModels?.[i].footOptionId.message}
+                    message={errors.shoes?.[i].footOptionId.message}
                   />
                 )}
               </View>
@@ -547,15 +579,14 @@ function FileComponent({
                 isMobile(width) ? { marginLeft: 8 } : { width: 180 },
               ]}
             >
-              {"File Name: "}
-              {watch(`files.${i}.file.fileName` as const)
-                ? watch(`files.${i}.file.fileName` as const)
-                : `${i + 1}`}
+              {watch(`files.${i}.file` as const)
+                ? "File Chosen"
+                : `File ${i + 0}`}
             </ThemedText>
             {!isMobile(width) && (
               <Button
                 buttonText={
-                  watch(`files.${i}.file.fileName` as const)
+                  watch(`files.${i}.file` as const)
                     ? "Change File"
                     : "Pick a File"
                 }
@@ -595,7 +626,7 @@ function FileComponent({
           {isMobile(width) && (
             <Button
               buttonText={
-                watch(`files.${i}.file.fileName` as const)
+                watch(`files.${i}.file` as const)
                   ? "Change File"
                   : "Pick a File"
               }
