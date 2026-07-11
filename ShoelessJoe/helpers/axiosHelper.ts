@@ -7,7 +7,6 @@ import { Platform } from "react-native";
 const api = axios.create({
   baseURL: CONFIG.API_BASE_URL,
   timeout: CONFIG.TIMEOUT,
-  headers: { "Content-Type": "application/json" },
 });
 
 api.interceptors.request.use((config) => {
