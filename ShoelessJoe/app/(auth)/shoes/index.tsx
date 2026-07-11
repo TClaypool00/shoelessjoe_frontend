@@ -2,14 +2,14 @@ import BasePage from "@/components/pages/BasePage";
 import { ThemedText } from "@/components/themed-text";
 import { getErrors } from "@/helpers/axiosHelper";
 import { useAuth } from "@/helpers/context/AuthProvider";
-import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
+import { ShoeCollectionViewModelAndPages } from "@/models/withIndexes/ShoeCollectionViewModelAndPages";
 import { getAllShoeCollectionsAsync } from "@/services/ShoeCollectionService";
 import React, { useEffect, useState } from "react";
 import values from "../../../app.json";
 
 export default function ShoesScreen() {
   const { user, setErrors, clearErrors } = useAuth();
-  const [shoes, setShoes] = useState<ShoeCollectionModel[]>([]);
+  const [shoes, setShoes] = useState<ShoeCollectionViewModelAndPages>({});
   const [message, setMessage] = useState(values.emptyString);
 
   useEffect(() => {
