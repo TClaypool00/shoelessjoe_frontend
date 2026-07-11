@@ -5,13 +5,14 @@ import {
 } from "@/helpers/ServiceHelper";
 import { ManufacturerModel } from "@/models/ManufactureModel";
 import { BaseParameters } from "@/models/parameters/BaseParameters";
+import { ManufacturerModelAndPages } from "@/models/withIndexes/ManufactureModelAndPages";
 
 const table: string = "manufacturers";
 
 export function getActiveManufacturersAsync(
   params?: BaseParameters,
-): Promise<ManufacturerModel[]> {
-  return apiGetAllActiveAsync<ManufacturerModel[], BaseParameters>(
+): Promise<ManufacturerModelAndPages> {
+  return apiGetAllActiveAsync<ManufacturerModelAndPages, BaseParameters>(
     table,
     params,
   );
