@@ -14,3 +14,8 @@ export type CreateShoesProps = NativeStackScreenProps<
   RootStackParamList,
   "shoes/create"
 >;
+
+export type ShoesScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  "shoes/index"
+>;
