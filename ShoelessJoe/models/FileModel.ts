@@ -7,6 +7,11 @@ interface FileModel extends BaseModel, MessageModel {
   readonly description?: string;
   readonly isPrimaryPhoto?: boolean;
   readonly file?: IFormFile;
+  readonly contentType?: string;
+  readonly fileSize?: number;
+  readonly width?: number;
+  readonly height?: number;
+  readonly imageURL?: string;
 }
 
 export type { FileModel };
