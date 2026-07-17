@@ -1,4 +1,5 @@
 import BasePage from "@/components/pages/BasePage";
+import DisplayShoes from "@/components/shoes/DisplayShoes";
 import { ThemedText } from "@/components/themed-text";
 import { getErrors } from "@/helpers/axiosHelper";
 import { useAuth } from "@/helpers/context/AuthProvider";
@@ -9,7 +10,8 @@ import values from "../../../app.json";
 
 export default function ShoesScreen() {
   const { user, setErrors, clearErrors } = useAuth();
-  const [shoes, setShoes] = useState<ShoeCollectionViewModelAndPages>({});
+  const [shoeCollection, setShoeCollection] =
+    useState<ShoeCollectionViewModelAndPages>({});
   const [message, setMessage] = useState(values.emptyString);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function ShoesScreen() {
             userId: user.userId,
           });
 
-          setShoes(response);
+          setShoeCollection(response);
         } catch (error: any) {
           if (error.statusCode === 404) {
             setMessage(error.message);
@@ -38,7 +40,7 @@ export default function ShoesScreen() {
   return (
     <BasePage header="My Shoes">
       {message === values.emptyString ? (
-        <ThemedText>shoes</ThemedText>
+        <DisplayShoes shoeCollection={shoeCollection} />
       ) : (
         <>
           <ThemedText>{message}</ThemedText>
