@@ -13,6 +13,7 @@ interface ShoeCollectionModel extends BaseModel, MessageModel {
   readonly userId?: number;
   readonly userDisplayName?: string;
   readonly files?: FileModel[];
+  readonly primaryPhoto?: FileModel;
   readonly shoes: ShoeModel[];
   //TODO: Need to model and manufacter drop downs data
 }
