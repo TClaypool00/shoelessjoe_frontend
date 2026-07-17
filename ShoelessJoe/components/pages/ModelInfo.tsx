@@ -66,7 +66,7 @@ const ModelInfo = ({
       setModelDropDown((prevArray) => [...prevArray, result]);
 
       if (setNoModelsFoundMessage) {
-        setNoModelsFoundMessage(values.emptyString);
+        setNoModelsFoundMessage(values.defaultValues.string);
       }
     }
 
@@ -104,7 +104,7 @@ const ModelInfo = ({
       <Controller
         name="name"
         control={control}
-        defaultValue={values.emptyString}
+        defaultValue={values.defaultValues.string}
         rules={{ required: valueIsRequiredMessage("Manufacturer Name") }}
         render={({ field: { onChange, onBlur, value } }) => (
           <ThemedTextInput

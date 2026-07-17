@@ -76,10 +76,10 @@ export default function CreateScreen({
   >([]);
   const [modelDropDown, setModelDropDown] = useState<ModelModel[]>([]);
   const [noManufactersFoundMessage, setNoManufactersFoundMessage] = useState(
-    values.emptyString,
+    values.defaultValues.string,
   );
   const [noModelsFoundMessage, setNoModelsFoundMessage] = useState(
-    values.emptyString,
+    values.defaultValues.string,
   );
 
   const styles = currentStyles(width);
@@ -207,7 +207,7 @@ export default function CreateScreen({
       if (response.viewModels) {
         setModelDropDown(response.viewModels);
       }
-      setNoModelsFoundMessage(values.emptyString);
+      setNoModelsFoundMessage(values.defaultValues.string);
     } catch (error: any) {
       if (error.statusCode === 404) {
         setNoModelsFoundMessage(error.message);
@@ -290,7 +290,7 @@ export default function CreateScreen({
           </ThemedText>
           <Controller
             control={control}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.shoeCollection.fields.nickName}
@@ -318,7 +318,7 @@ export default function CreateScreen({
               isLargerThanTablet(width) ? { width: width } : undefined,
             ]}
           >
-            {noManufactersFoundMessage === values.emptyString ? (
+            {noManufactersFoundMessage === values.defaultValues.string ? (
               <Controller
                 control={control}
                 defaultValue={undefined}
@@ -383,7 +383,7 @@ export default function CreateScreen({
                 <RequiredStar />
               </ThemedText>
               <View style={[styles.sideBySide]}>
-                {noModelsFoundMessage === values.emptyString ? (
+                {noModelsFoundMessage === values.defaultValues.string ? (
                   <Controller
                     control={control}
                     defaultValue={undefined}
@@ -445,7 +445,7 @@ export default function CreateScreen({
                 <Controller
                   control={control}
                   name={`shoes.${i}.nickName` as const}
-                  defaultValue={values.emptyString}
+                  defaultValue={values.defaultValues.string}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <ThemedTextInput
                       placeHolderValue={values.shoe.fields.nickName}

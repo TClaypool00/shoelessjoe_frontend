@@ -34,7 +34,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
   const [user, setUser] = useState<AuthUserModel | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [errors, setErrors] = useState<string[] | null>(null);
-  const [okMessage, setOkMessage] = useState(values.emptyString);
+  const [okMessage, setOkMessage] = useState(values.defaultValues.string);
   const colorScheme = useColorScheme();
 
   useEffect(() => {

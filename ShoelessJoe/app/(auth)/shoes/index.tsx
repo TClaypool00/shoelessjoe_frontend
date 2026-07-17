@@ -12,7 +12,7 @@ export default function ShoesScreen() {
   const { user, setErrors, clearErrors } = useAuth();
   const [shoeCollection, setShoeCollection] =
     useState<ShoeCollectionViewModelAndPages>({});
-  const [message, setMessage] = useState(values.emptyString);
+  const [message, setMessage] = useState(values.defaultValues.string);
 
   useEffect(() => {
     async function getShoes() {
@@ -39,7 +39,7 @@ export default function ShoesScreen() {
 
   return (
     <BasePage header="My Shoes">
-      {message === values.emptyString ? (
+      {message === values.defaultValues.string ? (
         <DisplayShoes shoeCollection={shoeCollection} />
       ) : (
         <>

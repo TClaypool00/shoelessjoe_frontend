@@ -61,7 +61,7 @@ const ManufacterInfo = ({
     if (result && setManufacterDropDown) {
       setManufacterDropDown((prevArray) => [...prevArray, result]);
       if (setNoManufactersFoundMessage) {
-        setNoManufactersFoundMessage(values.emptyString);
+        setNoManufactersFoundMessage(values.defaultValues.string);
       }
     }
 
@@ -95,7 +95,7 @@ const ManufacterInfo = ({
       <Controller
         name="manufacturerName"
         control={control}
-        defaultValue={values.emptyString}
+        defaultValue={values.defaultValues.string}
         rules={{ required: valueIsRequiredMessage("Manufacturer Name") }}
         render={({ field: { onChange, onBlur, value } }) => (
           <ThemedTextInput

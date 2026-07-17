@@ -46,7 +46,10 @@
       "reactCompiler": true
     }
   },
-  "emptyString": "",
+  "defaultValues": {
+    "string": "",
+    "number": 0
+  },
   "dataValidation": {
     "requiredMessage": " is a required field.",
     "maxLength": 255

@@ -61,7 +61,7 @@ const RegisterScreen = () => {
       return;
     }
 
-    setOkMessage(values.emptyString);
+    setOkMessage(values.defaultValues.string);
     clearErrors();
 
     try {
@@ -112,7 +112,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={loginControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.email}
@@ -141,7 +141,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={loginControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.password}
@@ -184,7 +184,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={registerControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.firstName}
@@ -211,7 +211,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={registerControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.lastName}
@@ -236,7 +236,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={registerControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.email}
@@ -265,7 +265,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={registerControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.phoneNumber}
@@ -296,7 +296,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={registerControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.password}
@@ -326,7 +326,7 @@ const RegisterScreen = () => {
           </ThemedText>
           <Controller
             control={registerControl}
-            defaultValue={values.emptyString}
+            defaultValue={values.defaultValues.string}
             render={({ field: { onChange, onBlur, value } }) => (
               <ThemedTextInput
                 placeHolderValue={values.register.fields.confirmPassword}
