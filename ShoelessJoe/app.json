@@ -48,7 +48,8 @@
   },
   "defaultValues": {
     "string": "",
-    "number": 0
+    "number": 0,
+    "buttonText": "Submit"
   },
   "dataValidation": {
     "requiredMessage": " is a required field.",
@@ -75,7 +76,14 @@
     "fields": {
       "nickName": "Nickname",
       "model": "Model",
-      "manufacturer": "Manufacturer"
+      "manufacturer": "Manufacturer",
+      "shoe": "Shoe"
+    },
+    "errors": {
+      "notFound": {
+        "text": "Submit shoe(s) by clicking ",
+        "linkText": "here!"
+      }
     }
   },
   "shoe": {
@@ -84,6 +92,11 @@
       "nickName": "Nickname",
       "footOption": "Foot Option",
       "shoeCollection": "Shoe Collectino"
+    },
+    "maxLength": 2,
+    "pages": {
+      "create": "Submit Shoe(s)",
+      "index": "My Shoes"
     }
   },
   "file": {
@@ -91,10 +104,26 @@
       "file": "File",
       "description": "Description",
       "isPrimaryPhoto": "Primary Photo"
+    },
+    "addText": "Add File",
+    "buttons": {
+      "chosen": "File Chosen",
+      "change": "Change File",
+      "pick": "Pick File"
+    }
+  },
+  "footOption": {
+    "dropDownPlaceholderValue": "Select a foot option",
+    "fields": {
+      "footOptionId": "footOptionId",
+      "name": "name"
     }
   },
   "login": {
     "title": "Login"
+  },
+  "home": {
+    "title": "Home"
   },
   "dimensions": {
     "sideways": 650,
@@ -123,5 +152,27 @@
         ]
       }
     ]
+  },
+  "image": {
+    "options": {
+      "quality": 0.75,
+      "aspect": [4, 3]
+    },
+    "errors": {
+      "permission": "Permission is required"
+    }
+  },
+  "manufacterer": {
+    "addText": "Add Manufacterer"
+  },
+  "model": {
+    "addText": "Add Model",
+    "fields": {
+      "modelId": "modelId",
+      "name": "name"
+    }
+  },
+  "httpErrors": {
+    "notFound": 404
   }
 }

@@ -103,8 +103,8 @@ export default function CreateScreen({
     if (shoesFields.length < 2) {
       appendShoe({
         isActive: true,
-        shoeId: 0,
-        shoeCollectionId: 0,
+        shoeId: values.defaultValues.number,
+        shoeCollectionId: values.defaultValues.number,
       });
     }
 
@@ -134,10 +134,6 @@ export default function CreateScreen({
     try {
       clearErrors();
 
-      if (!data.shoeCollectionId) {
-        data.shoeCollectionId = 0;
-      }
-
       const formData = new FormData();
 
       formData.fillShoeCollection(data);
@@ -156,8 +152,8 @@ export default function CreateScreen({
   const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ["images"],
     allowsEditing: true,
-    quality: 0.75,
-    aspect: [4, 3],
+    quality: values.image.options.quality,
+    aspect: [values.image.options.aspect[0], values.image.options.aspect[1]],
   };
 
   const pickImage = async (index: number, useLibrary?: boolean) => {
@@ -173,7 +169,7 @@ export default function CreateScreen({
       if (permission.granted === false) {
         clearErrors();
 
-        setErrors(["Permission is required"]);
+        setErrors([values.image.errors.permission]);
       }
 
       result = await ImagePicker.launchCameraAsync(options);
@@ -226,7 +222,7 @@ export default function CreateScreen({
           setManufacterDropDown(response.viewModels);
         }
       } catch (error: any) {
-        if (error.statusCode === 404) {
+        if (error.statusCode === values.httpErrors.notFound) {
           setNoManufactersFoundMessage(error.message);
         } else {
           setErrors(getErrors(error));
@@ -238,7 +234,7 @@ export default function CreateScreen({
       setValue("isActive", true);
       setValue("dateCreated", undefined);
       setValue("userId", user?.userId);
-      setValue("shoeCollectionId", 0);
+      setValue("shoeCollectionId", values.defaultValues.number);
     }
 
     clearErrors();
@@ -247,7 +243,7 @@ export default function CreateScreen({
   }, [setErrors, clearErrors, setValue, user]);
 
   return (
-    <BasePage header="Create shoe">
+    <BasePage header={values.shoe.pages.create}>
       {/* Manufacter create modal */}
       <Modal
         animationType="fade"
@@ -348,7 +344,7 @@ export default function CreateScreen({
               </ThemedText>
             )}
             <Button
-              buttonText="Add Manufacter"
+              buttonText={values.manufacterer.addText}
               onPress={() => setShowManufacterModal(true)}
               buttonStyles={[styles.alignLeft, styles.sideBySideChild]}
             />
@@ -395,8 +391,8 @@ export default function CreateScreen({
                         onChange={(item: ModelModel) => {
                           onChange(item.modelId);
                         }}
-                        labelField="name"
-                        valueField="modelId"
+                        labelField={values.model.fields.name}
+                        valueField={values.model.fields.modelId}
                         dropDownStyles={styles.secondSideBySideChild}
                       />
                     )}
@@ -412,7 +408,7 @@ export default function CreateScreen({
                   </ThemedText>
                 )}
                 <Button
-                  buttonText="Add Model"
+                  buttonText={values.model.addText}
                   onPress={() => setShowModelModal(true)}
                   buttonStyles={[
                     styles.alignLeft,
@@ -423,17 +419,20 @@ export default function CreateScreen({
               {errors.modelId && (
                 <ErrorMessage message={errors.modelId.message} />
               )}
-              {watch("modelId") && shoesFields.length < 2 && (
-                <PlusButton onPress={addShoe} />
-              )}
+              {watch("modelId") &&
+                shoesFields.length < values.shoe.maxLength && (
+                  <PlusButton onPress={addShoe} />
+                )}
             </React.Fragment>
           )}
           {shoesFields.map((field, i) => (
-            <React.Fragment key={`shoe-${i + 1}`}>
+            <React.Fragment
+              key={`${values.shoeCollection.fields.shoe}${i + 1}`}
+            >
               <View style={styles.sideBySide}>
                 <ThemedText
                   style={[mobileStyles.h1, { marginRight: 8 }]}
-                >{`Shoe ${i + 1}`}</ThemedText>
+                >{`${values.shoeCollection.fields.shoe} ${i + 1}`}</ThemedText>
                 <MinusButton onPress={() => removeShoe(i)} />
               </View>
               <View style={styles.sideBySide}>
@@ -464,7 +463,7 @@ export default function CreateScreen({
                 </ThemedText>
                 <Controller
                   control={control}
-                  defaultValue={0}
+                  defaultValue={values.defaultValues.number}
                   name={`shoes.${i}.size` as const}
                   rules={{
                     required: valueIsRequiredMessage(values.shoe.fields.size),
@@ -508,9 +507,9 @@ export default function CreateScreen({
                         onChange={(item: FootOptionModel) => {
                           onChange(item.footOptionId);
                         }}
-                        valueField="footOptionId"
-                        labelField="name"
-                        placeholder="Select a foot option"
+                        valueField={values.footOption.fields.footOptionId}
+                        labelField={values.footOption.fields.name}
+                        placeholder={values.footOption.dropDownPlaceholderValue}
                       />
                       <RequiredStar styles={styles.showOnlyOnPhones} />
                     </>
@@ -537,9 +536,9 @@ export default function CreateScreen({
             />
           )}
 
-          {shoesFields.length > 0 && (
+          {shoesFields.length > values.defaultValues.number && (
             <Button
-              buttonText="Submit"
+              buttonText={values.defaultValues.buttonText}
               onPress={handleSubmit(onSubmit)}
               buttonStyles={{ marginTop: 80 }}
             />
@@ -565,12 +564,12 @@ function FileComponent({
     <>
       <Button
         buttonStyles={[styles.marginBottom, { marginTop: 50 }]}
-        buttonText="Add a File"
+        buttonText={values.file.addText}
         onPress={() => appendFile({})}
       />
 
       {files.map((field, i) => (
-        <React.Fragment key={`file-${i + 1}`}>
+        <React.Fragment key={`${values.file.fields.file}${i + 1}`}>
           <View style={desktopStyles.sideBySide}>
             <MinusButton onPress={() => removeFileModel(i)} />
             <ThemedText
@@ -580,15 +579,15 @@ function FileComponent({
               ]}
             >
               {watch(`files.${i}.file` as const)
-                ? "File Chosen"
-                : `File ${i + 0}`}
+                ? `${values.file.buttons.chosen}`
+                : `${values.file.fields.file} ${i + 1}`}
             </ThemedText>
             {!isMobile(width) && (
               <Button
                 buttonText={
                   watch(`files.${i}.file` as const)
-                    ? "Change File"
-                    : "Pick a File"
+                    ? `${values.file.buttons.change}`
+                    : `${values.file.buttons.pick}`
                 }
                 buttonTextStyles={{ fontSize: 12 }}
                 onPress={() => pickImage(i)}
@@ -627,8 +626,8 @@ function FileComponent({
             <Button
               buttonText={
                 watch(`files.${i}.file` as const)
-                  ? "Change File"
-                  : "Pick a File"
+                  ? `${values.file.buttons.change}`
+                  : `${values.file.buttons.pick}`
               }
               onPress={() => pickImage(i)}
             />
