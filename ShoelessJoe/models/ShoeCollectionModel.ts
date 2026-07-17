@@ -4,7 +4,7 @@ import { MessageModel } from "./MessageModel";
 import { ShoeModel } from "./ShoeModel";
 
 interface ShoeCollectionModel extends BaseModel, MessageModel {
-  shoeCollectionId?: number;
+  readonly shoeCollectionId?: number;
   readonly nickName?: string;
   readonly modelId?: number;
   readonly modelName?: string;
