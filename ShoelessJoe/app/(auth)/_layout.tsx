@@ -5,6 +5,7 @@ import { Redirect } from "expo-router";
 import Index from "./index";
 import ShoesScreen from "./shoes";
 import CreateScreen from "./shoes/create";
+import ShoeDetailsScreen from "./shoes/details";
 
 export default function AppLayout() {
   const { token } = useAuth();
@@ -33,6 +34,12 @@ export default function AppLayout() {
         name="shoes/index"
         component={ShoesScreen}
         options={{ title: "My Shoes" }}
+      />
+
+      <Stack.Screen
+        name="shoes/details"
+        component={ShoeDetailsScreen}
+        options={{ title: "Shoe Details" }}
       />
     </Stack.Navigator>
   );
