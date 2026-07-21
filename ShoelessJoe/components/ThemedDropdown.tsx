@@ -47,6 +47,7 @@ const ThemedDropdown = ({
       itemTextStyle={{ color: isDarkMode ? "#FFF" : "#000" }}
       placeholderStyle={{ color: isDarkMode ? "#BBB" : "#888" }}
       selectedTextStyle={{ color: isDarkMode ? "#FFF" : "#070505" }}
+      activeColor={isDarkMode ? "#000" : "#FFF"}
     />
   );
 };
