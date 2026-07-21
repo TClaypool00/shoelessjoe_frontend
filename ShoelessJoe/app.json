@@ -163,7 +163,11 @@
     }
   },
   "manufacterer": {
-    "addText": "Add Manufacterer"
+    "addText": "Add Manufacterer",
+    "fields": {
+      "manufacturerId": "manufacturerId",
+      "manufacturerName": "manufacturerName"
+    }
   },
   "model": {
     "addText": "Add Model",
