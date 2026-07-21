@@ -1,4 +1,4 @@
-import api from "@/helpers/axiosHelper";
+import { getFileByUrl } from "@/services/FileService";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Image } from "react-native";
 
@@ -13,9 +13,7 @@ const AuthenticatedImage = ({ imageUrl }: AuthenticatedImageProps) => {
     let objectUrl: string;
 
     const loadImage = async () => {
-      const response = await api.get(imageUrl, {
-        responseType: "blob",
-      });
+      const response = await getFileByUrl(String(imageUrl));
 
       objectUrl = URL.createObjectURL(response.data);
       setUri(objectUrl);
