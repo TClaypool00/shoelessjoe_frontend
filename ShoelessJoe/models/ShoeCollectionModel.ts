@@ -8,7 +8,7 @@ interface ShoeCollectionModel extends BaseModel, MessageModel {
   readonly nickName?: string;
   readonly modelId?: number;
   readonly modelName?: string;
-  readonly manufactererId?: number;
+  readonly manufacturerId?: number;
   readonly manufactererName?: string;
   readonly userId?: number;
   readonly userDisplayName?: string;
