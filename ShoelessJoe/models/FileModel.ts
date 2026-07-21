@@ -12,6 +12,8 @@ interface FileModel extends BaseModel, MessageModel {
   readonly width?: number;
   readonly height?: number;
   readonly imageURL?: string;
+  readonly shoeCollectionId?: number;
+  readonly purchaseMessageId?: number;
 }
 
 export type { FileModel };
