@@ -1,6 +1,5 @@
 import { CONFIG } from "@/config";
 import { RefreshTokenModel } from "@/models/RefreshTokenModel";
-import { refreshTokenAsync } from "@/services/UserService";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
@@ -32,15 +31,18 @@ api.interceptors.response.use(
         refreshToken: getItem("refreshToken"),
       };
       try {
-        const data = await refreshTokenAsync(model);
-        const accessToken = String(data.token);
+        const data = await api.post<RefreshTokenModel>(
+          "users/RefreshAccessToken",
+          model,
+        );
+        const accessToken = String(data.data.token);
         saveItem("token", accessToken);
 
         if (
-          data.refreshToken !== undefined &&
-          getItem("refreshToken") !== data.refreshToken
+          data.data.refreshToken !== undefined &&
+          getItem("refreshToken") !== data.data.refreshToken
         ) {
-          saveItem("refreshToken", String(data.refreshToken));
+          saveItem("refreshToken", String(data.data.refreshToken));
         }
 
         error.config.headers.Authorization = `Bearer ${accessToken}`;
