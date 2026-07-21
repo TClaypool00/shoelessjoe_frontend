@@ -13,7 +13,7 @@ if (!FormData.prototype.fillShoeCollection) {
 
     this.append("nickName", String(shoeCollection.nickName));
     this.append("modelId", String(shoeCollection.modelId));
-    this.append("manufactererId", String(shoeCollection.manufactererId));
+    this.append("manufacturerId", String(shoeCollection.manufacturerId));
     this.append("isActive", String(shoeCollection.isActive));
     this.append("userId", String(shoeCollection.userId));
 
@@ -41,6 +41,10 @@ if (!FormData.prototype.fillShoeCollection) {
           String(file.isPrimaryPhoto),
         );
         this.append(`files[${index}].isActive`, String(file.isActive));
+        this.append(
+          `files[${index}].shoeCollectionId`,
+          String(shoeCollection.shoeCollectionId),
+        );
 
         if (file.file) {
           if (Platform.OS === "web" && file.file instanceof File) {
