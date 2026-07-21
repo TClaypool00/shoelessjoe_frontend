@@ -1,10 +1,10 @@
 import { CONFIG } from "@/config";
 import { RefreshTokenModel } from "@/models/RefreshTokenModel";
-import axios from "axios";
+import { create } from "axios";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
-const api = axios.create({
+const api = create({
   baseURL: CONFIG.API_BASE_URL,
   timeout: CONFIG.TIMEOUT,
 });
@@ -90,7 +90,7 @@ export function getErrors(error: any): string[] {
     if (typeof error === "string") {
       errorList.push(error);
     } else if (Array.isArray(error)) {
-      errorList.push(...error.map((item) => String(item)));
+      errorList.push(...error.map(String));
     } else if (typeof error.message === "string") {
       errorList.push(error.message);
     } else {
