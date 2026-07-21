@@ -64,10 +64,22 @@ export const apiPostCreateAsync = <T, D>(
   return apiPostAsync<T, D>(`${table}/`, data, hasPictures);
 };
 
-export const apiPutAsync = async <T, D>(url: string, data?: D): Promise<T> => {
-  const response = await api.put<T>(url, data, {
-    headers: JSONHeader,
-  });
+export const apiPutAsync = async <T, D>(
+  url: string,
+  data?: D,
+  hasPicture?: boolean,
+): Promise<T> => {
+  let response: AxiosResponse<T, any>;
+
+  if (hasPicture && hasPicture === true) {
+    response = await api.put<T>(url, data, {
+      headers: multipartHeaders,
+    });
+  } else {
+    response = await api.put<T>(url, data, {
+      headers: JSONHeader,
+    });
+  }
 
   return response.data;
 };
@@ -76,8 +88,9 @@ export const apiPutUpdateAsync = async <T, D>(
   table: string,
   id: number,
   data: D,
+  hasPicture?: boolean,
 ): Promise<T> => {
-  return apiPutAsync<T, D>(`${table}/${id}`, data);
+  return apiPutAsync<T, D>(`${table}/${id}`, data, hasPicture);
 };
 
 export const apiDeleteByIdAsync = async <T>(
