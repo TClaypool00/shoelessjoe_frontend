@@ -87,7 +87,7 @@ export const mobileStyles = StyleSheet.create({
   safeArea: {
     backgroundColor: "#212529", // Bootstrap dark background color
     width: "100%",
-    maxWidth: 500,
+    maxWidth: values.dimensions.tabletWidth,
   },
   navbar: {
     alignItems: "center",
