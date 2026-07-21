@@ -1,4 +1,9 @@
-import { apiGetAllAsync, apiPostCreateAsync } from "@/helpers/ServiceHelper";
+import {
+  apiGetAllAsync,
+  apiGetSingleAsync,
+  apiPostCreateAsync,
+  apiPutUpdateAsync,
+} from "@/helpers/ServiceHelper";
 import { ShoeCollectionParameters } from "@/models/parameters/ShoeCollectionParameters";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
 import { ShoeCollectionViewModelAndPages } from "@/models/withIndexes/ShoeCollectionViewModelAndPages";
@@ -12,6 +17,10 @@ export function getAllShoeCollectionsAsync(params?: ShoeCollectionParameters) {
   >(table, params);
 }
 
+export function getShoeCollectionByIdAsync(id: number) {
+  return apiGetSingleAsync<ShoeCollectionModel, undefined>(table, id);
+}
+
 export function createShoeCollectionAsync(
   body: FormData,
   hasPictures?: boolean,
@@ -20,5 +29,18 @@ export function createShoeCollectionAsync(
     table,
     body,
     hasPictures,
+  );
+}
+
+export function updateShoeCollectionAsync(
+  body: FormData,
+  id: number,
+  hasPicture?: boolean,
+) {
+  return apiPutUpdateAsync<ShoeCollectionModel, FormData>(
+    table,
+    id,
+    body,
+    hasPicture,
   );
 }
