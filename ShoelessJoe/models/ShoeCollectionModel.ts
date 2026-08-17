@@ -9,9 +9,10 @@ interface ShoeCollectionModel extends BaseModel, MessageModel {
   readonly modelId?: number;
   readonly modelName?: string;
   readonly manufacturerId?: number;
-  readonly manufactererName?: string;
+  readonly manufacturerName?: string;
   readonly userId?: number;
   readonly userDisplayName?: string;
+  readonly isEditable?: boolean;
   readonly files?: FileModel[];
   readonly primaryPhoto?: FileModel;
   readonly shoes: ShoeModel[];

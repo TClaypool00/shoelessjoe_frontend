@@ -23,12 +23,20 @@ import {
   Control,
   Controller,
   FieldArrayMethodProps,
+  FieldArrayWithId,
   FieldErrors,
   useFieldArray,
+  UseFieldArrayRemove,
   useForm,
   UseFormWatch,
 } from "react-hook-form";
-import { Platform, ScrollView, useWindowDimensions, View } from "react-native";
+import {
+  FlatList,
+  Platform,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import values from "../../app.json";
 import Button from "../Button";
 import ErrorMessage from "../ErrorMessage";
@@ -39,6 +47,7 @@ import ThemedNumberInput from "../ThemedNumberInput";
 import ThemedTextInput from "../ThemedTextInput";
 import MinusButton from "../buttons/MinusButton";
 import PlusButton from "../buttons/PlusButton";
+import AuthenticatedImage from "../images/AuthenticatedImage";
 import ManufacterInfo from "../pages/ManufacterInfo";
 import ModelInfo from "../pages/ModelInfo";
 import { ThemedText } from "../themed-text";
@@ -63,6 +72,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   const { setErrors, clearErrors, setOkMessage, user } = useAuth();
   const [showManufacterModal, setShowManufacterModal] = useState(false);
   const [showModelModal, setShowModelModal] = useState(false);
+  const [isEditable, setIsEditable] = useState(false);
   const [manufacterDropDown, setManufacterDropDown] = useState<
     ManufacturerModel[]
   >([]);
@@ -78,11 +88,14 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   );
 
   const styles = currentStyles(width);
+  const shoeCollection = shoe;
+  const setShoeCollection = setShoe;
 
   const {
     fields: shoesFields,
     append: appendShoe,
     remove: removeShoe,
+    replace: replaceShoes,
   } = useFieldArray({
     control: control,
     name: "shoes",
@@ -92,7 +105,16 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     fields: files,
     append: appendFile,
     remove: removeFile,
+    replace: replaceFiles,
   } = useFieldArray({ control: control, name: "files" });
+
+  const isEditableOnClick = () => {
+    if (isEditable) {
+      setIsEditable(false);
+    } else {
+      setIsEditable(true);
+    }
+  };
 
   const getActiveFootOptions = useCallback(async () => {
     clearErrors();
@@ -139,7 +161,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
 
       let response: ShoeCollectionModel;
 
-      if (shoe) {
+      if (shoeCollection) {
         response = await updateShoeCollectionAsync(
           formData,
           Number(data.shoeCollectionId),
@@ -152,9 +174,9 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       if (response.message) {
         setOkMessage(response.message);
 
-        if (shoe) {
-          if (setShoe) {
-            setShoe(response);
+        if (shoeCollection) {
+          if (setShoeCollection) {
+            setShoeCollection(response);
             fillData();
             if (response.message) {
               setOkMessage(response.message);
@@ -235,66 +257,88 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   };
 
   const fillData = useCallback(() => {
-    setValue("isActive", shoe ? shoe.isActive : true);
-    setValue("dateCreated", shoe ? shoe.dateCreated : undefined);
+    setValue("isActive", shoeCollection ? shoeCollection.isActive : true);
+    setValue(
+      "dateCreated",
+      shoeCollection ? shoeCollection.dateCreated : undefined,
+    );
     setValue("userId", user?.userId);
     setValue(
       "shoeCollectionId",
-      shoe ? shoe.shoeCollectionId : values.defaultValues.number,
+      shoeCollection
+        ? shoeCollection.shoeCollectionId
+        : values.defaultValues.number,
     );
 
-    if (shoe) {
-      setValue("nickName", shoe.nickName);
-      if (shoe.manufacturerId) {
-        setValue("manufacturerId", shoe.manufacturerId, {
+    if (shoeCollection) {
+      setValue("nickName", shoeCollection.nickName);
+      if (shoeCollection.manufacturerId) {
+        setValue("manufacturerId", shoeCollection.manufacturerId, {
           shouldValidate: true,
           shouldDirty: true,
         });
       }
 
-      if (shoe.modelId) {
-        setValue("modelId", shoe.modelId, {
+      if (shoeCollection.modelId) {
+        setValue("modelId", shoeCollection.modelId, {
           shouldValidate: true,
           shouldDirty: true,
         });
       }
 
-      if (
-        shoe.shoes.length > values.defaultValues.number &&
-        shoesFields.length !== shoe.shoes.length
-      ) {
-        shoe.shoes.forEach((item: ShoeModel) => {
-          appendShoe({
-            shoeId: item.shoeId,
-            nickName: item.nickName,
-            size: item.size,
-            footOptionId: item.footOptionId,
-            isActive: item.isActive,
-            shoeCollectionId: item.shoeCollectionId,
-          });
-        });
-      }
+      replaceShoes(
+        shoeCollection.shoes.map((item: ShoeModel) => ({
+          shoeId: item.shoeId,
+          nickName: item.nickName,
+          size: item.size,
+          footOptionId: item.footOptionId,
+          isActive: item.isActive,
+          shoeCollectionId: item.shoeCollectionId,
+        })),
+      );
 
-      if (shoe.files && shoe.files.length !== files.length) {
-        shoe.files.forEach(async (item: FileModel) => {
-          appendFile({
-            fileId: item.fileId,
-            isActive: item.isActive,
-            isPrimaryPhoto: item.isPrimaryPhoto,
-            shoeCollectionId: item.shoeCollectionId,
-          });
+      replaceFiles(
+        (shoeCollection.files ?? []).map((item: FileModel) => ({
+          fileId: item.fileId,
+          isActive: item.isActive,
+          isPrimaryPhoto: item.isPrimaryPhoto,
+          shoeCollectionId: item.shoeCollectionId,
+        })),
+      );
+    }
+  }, [replaceFiles, replaceShoes, setValue, shoeCollection, user?.userId]);
+
+  //#region useEffect
+  useEffect(() => {
+    fillData();
+  }, [fillData]);
+
+  useEffect(() => {
+    async function getModelsDropdown(manufacturerId: number) {
+      try {
+        const response = await getActiveModelsAsync({
+          manufacturerId,
         });
+
+        setModelDropDown(response.viewModels ?? []);
+
+        setNoModelsFoundMessage(values.defaultValues.string);
+      } catch (error: any) {
+        if (error.statusCode === values.httpErrors.notFound) {
+          setNoModelsFoundMessage(error.message);
+        } else {
+          setErrors(getErrors(error));
+        }
       }
     }
-  }, [
-    appendFile,
-    appendShoe,
-    files.length,
-    setValue,
-    shoe,
-    shoesFields.length,
-    user?.userId,
-  ]);
+
+    if (!shoeCollection?.manufacturerId) {
+      setIsEditable(true);
+      return;
+    }
+
+    getModelsDropdown(shoeCollection.manufacturerId);
+  }, [shoeCollection, setErrors]);
 
   useEffect(() => {
     async function getManufacturersDropdown() {
@@ -304,27 +348,6 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
         if (response.viewModels) {
           setManufacterDropDown(response.viewModels);
         }
-
-        if (shoe) {
-          let response;
-          let manufacturerId = Number(shoe.manufacturerId);
-
-          try {
-            response = await getActiveModelsAsync({
-              manufacturerId: manufacturerId,
-            });
-            if (response.viewModels) {
-              setModelDropDown(response.viewModels);
-            }
-            setNoModelsFoundMessage(values.defaultValues.string);
-          } catch (error: any) {
-            if (error.statusCode === 404) {
-              setNoModelsFoundMessage(error.message);
-            } else {
-              setErrors(getErrors(error));
-            }
-          }
-        }
       } catch (error: any) {
         if (error.statusCode === values.httpErrors.notFound) {
           setNoManufactersFoundMessage(error.message);
@@ -332,27 +355,22 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           setErrors(getErrors(error));
         }
       }
-
-      if (shoe) {
-        getActiveFootOptions();
-      }
     }
 
-    clearErrors();
+    if (!isEditable) {
+      return;
+    }
+
+    getActiveFootOptions();
     getManufacturersDropdown();
-    fillData();
-  }, [
-    setErrors,
-    clearErrors,
-    setValue,
-    user,
-    shoe,
-    appendShoe,
-    shoesFields,
-    files,
-    fillData,
-    getActiveFootOptions,
-  ]);
+  }, [isEditable, getActiveFootOptions, setErrors]);
+  //#endregion
+
+  const renderItem = ({ item }: { item: FileModel }) => (
+    <View>
+      {item.imageURL && <AuthenticatedImage imageUrl={item.imageURL} />}
+    </View>
+  );
 
   return (
     <>
@@ -393,76 +411,135 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       <View style={styles.pageContainer}>
         {/* 1st child container */}
         <View style={styles.centeredDivs}>
+          {shoeCollection && (
+            <View style={styles.sideBySide}>
+              <Button
+                buttonText={isEditable ? "Details" : "Edit"}
+                onPress={isEditableOnClick}
+              />
+              {!isEditable && (
+                <FlatList
+                  data={shoeCollection.files}
+                  renderItem={renderItem}
+                  keyExtractor={(item) => String(item.fileId)}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  snapToInterval={500}
+                  snapToAlignment="center"
+                  decelerationRate="fast"
+                  bounces={false}
+                />
+              )}
+            </View>
+          )}
           <ThemedText style={mobileStyles.text}>
             {values.shoeCollection.fields.nickName}
           </ThemedText>
-          <Controller
-            control={control}
-            defaultValue={values.defaultValues.string}
-            render={({ field: { onChange, onBlur, value } }) => (
-              <ThemedTextInput
-                placeHolderValue={values.shoeCollection.fields.nickName}
-                onBlur={onBlur}
-                value={value}
-                onChange={onChange}
+          {isEditable ? (
+            <>
+              <Controller
+                control={control}
+                defaultValue={values.defaultValues.string}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <ThemedTextInput
+                    placeHolderValue={values.shoeCollection.fields.nickName}
+                    onBlur={onBlur}
+                    value={value}
+                    onChange={onChange}
+                  />
+                )}
+                name="nickName"
+                rules={{
+                  maxLength: values.dataValidation.maxLength,
+                }}
               />
-            )}
-            name="nickName"
-            rules={{
-              maxLength: values.dataValidation.maxLength,
-            }}
-          />
-          {formErrors.nickName && (
-            <ErrorMessage message={formErrors.nickName.message} />
+              {formErrors.nickName && (
+                <ErrorMessage message={formErrors.nickName.message} />
+              )}
+            </>
+          ) : (
+            <ThemedText style={mobileStyles.text}>{shoe?.nickName}</ThemedText>
           )}
 
           <ThemedText style={mobileStyles.text}>
             {values.shoeCollection.fields.manufacturer}
-            <RequiredStar />
+            {isEditable && <RequiredStar />}
           </ThemedText>
-          <View
-            style={[
-              styles.sideBySide,
-              isLargerThanTablet(width) ? { width: width } : undefined,
-            ]}
-          >
-            {noManufactersFoundMessage === values.defaultValues.string ? (
-              <Controller
-                control={control}
-                defaultValue={undefined}
-                name="manufacturerId"
-                render={({ field: { onChange, value } }) => (
-                  <ThemedDropdown
-                    data={manufacterDropDown}
-                    value={value}
-                    onChange={(item: ManufacturerModel) => {
-                      onChange(item.manufacturerId);
-                      handelManufacterDropDownChange(item);
+          {isEditable ? (
+            <>
+              <View
+                style={[
+                  styles.sideBySide,
+                  isLargerThanTablet(width) ? { width: width } : undefined,
+                ]}
+              >
+                {noManufactersFoundMessage === values.defaultValues.string ? (
+                  <Controller
+                    control={control}
+                    defaultValue={undefined}
+                    name="manufacturerId"
+                    render={({ field: { onChange, value } }) => (
+                      <ThemedDropdown
+                        data={manufacterDropDown}
+                        value={value}
+                        onChange={(item: ManufacturerModel) => {
+                          onChange(item.manufacturerId);
+                          handelManufacterDropDownChange(item);
+                        }}
+                        labelField={values.manufacterer.fields.manufacturerName}
+                        valueField={values.manufacterer.fields.manufacturerId}
+                        dropDownStyles={styles.sideBySideChild}
+                      />
+                    )}
+                    rules={{
+                      required: valueIsRequiredMessage(
+                        values.shoeCollection.fields.manufacturer,
+                      ),
                     }}
-                    labelField={values.manufacterer.fields.manufacturerName}
-                    valueField={values.manufacterer.fields.manufacturerId}
-                    dropDownStyles={styles.sideBySideChild}
                   />
+                ) : (
+                  <ThemedText style={mobileStyles.text}>
+                    {noManufactersFoundMessage}
+                  </ThemedText>
                 )}
-                rules={{
-                  required: valueIsRequiredMessage(
-                    values.shoeCollection.fields.manufacturer,
-                  ),
-                }}
-              />
-            ) : (
+                <Button
+                  buttonText={values.manufacterer.addText}
+                  onPress={() => setShowManufacterModal(true)}
+                  buttonStyles={[styles.alignLeft, styles.sideBySideChild]}
+                />
+              </View>
+              {formErrors.manufacturerId && (
+                <ErrorMessage message={formErrors.manufacturerId.message} />
+              )}
+            </>
+          ) : (
+            <ThemedText style={mobileStyles.text}>
+              {shoe?.manufacturerName}
+            </ThemedText>
+          )}
+
+          {!isEditable && (
+            <>
               <ThemedText style={mobileStyles.text}>
-                {noManufactersFoundMessage}
+                {values.shoeCollection.fields.model}
               </ThemedText>
-            )}
-            <Button
-              buttonText={values.manufacterer.addText}
-              onPress={() => setShowManufacterModal(true)}
-              buttonStyles={[styles.alignLeft, styles.sideBySideChild]}
+              <ThemedText style={mobileStyles.text}>
+                {shoe?.modelName}
+              </ThemedText>
+            </>
+          )}
+
+          {!isEditable && (
+            <ShoeComponent
+              shoesFields={shoesFields}
+              width={width}
+              control={control}
+              isEditable={isEditable}
+              removeShoe={removeShoe}
+              formErrors={formErrors}
+              footOptionsDropDown={footOptionsDropDown}
+              shoe={shoe}
             />
-          </View>
-          {formErrors.manufacturerId && (
-            <ErrorMessage message={formErrors.manufacturerId.message} />
           )}
 
           {!isMobile(width) && (
@@ -478,6 +555,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                   pickImage={pickImage}
                   formErrors={formErrors}
                   shoe={shoe}
+                  isEditable={isEditable}
                 />
               </ScrollView>
             </View>
@@ -486,7 +564,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
 
         {/* 2nd child container */}
         <View style={[styles.centeredDivs, styles.centeredDivsMarginTop]}>
-          {watch("manufacturerId") && (
+          {isEditable && watch("manufacturerId") && (
             <React.Fragment>
               <ThemedText style={mobileStyles.text}>
                 {values.shoeCollection.fields.model}
@@ -539,104 +617,18 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                 )}
             </React.Fragment>
           )}
-          {shoesFields.map((field, i) => (
-            <React.Fragment
-              key={`${values.shoeCollection.fields.shoe}${i + 1}`}
-            >
-              <View style={styles.sideBySide}>
-                <ThemedText
-                  style={[mobileStyles.h1, { marginRight: 8 }]}
-                >{`${values.shoeCollection.fields.shoe} ${i + 1}`}</ThemedText>
-                <MinusButton onPress={() => removeShoe(i)} />
-              </View>
-              <View style={styles.sideBySide}>
-                <ThemedText
-                  style={[mobileStyles.text, styles.sideBySideChildText]}
-                >
-                  {values.shoe.fields.nickName}
-                </ThemedText>
-                <Controller
-                  control={control}
-                  name={`shoes.${i}.nickName` as const}
-                  defaultValue={values.defaultValues.string}
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <ThemedTextInput
-                      placeHolderValue={values.shoe.fields.nickName}
-                      onBlur={onBlur}
-                      value={value}
-                      onChange={onChange}
-                      styles={styles.sideBySideChild}
-                    />
-                  )}
-                />
-                <ThemedText
-                  style={[mobileStyles.text, styles.sideBySideChildText]}
-                >
-                  {values.shoe.fields.size}
-                  <RequiredStar />
-                </ThemedText>
-                <Controller
-                  control={control}
-                  defaultValue={values.defaultValues.number}
-                  name={`shoes.${i}.size` as const}
-                  rules={{
-                    required: valueIsRequiredMessage(values.shoe.fields.size),
-                  }}
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <>
-                      <ThemedNumberInput
-                        placeHolderValue={values.shoe.fields.size}
-                        onBlur={onBlur}
-                        value={value}
-                        styles={styles.sideBySideChild}
-                        onChange={onChange}
-                      />
-                      <RequiredStar styles={styles.showOnlyOnPhones} />
-                    </>
-                  )}
-                />
-                {formErrors.shoes?.[i]?.size && (
-                  <ErrorMessage message={formErrors.shoes?.[i].size.message} />
-                )}
-                <ThemedText
-                  style={[mobileStyles.text, styles.sideBySideChildText]}
-                >
-                  {values.shoe.fields.footOption}
-                  <RequiredStar />
-                </ThemedText>
-                <Controller
-                  control={control}
-                  defaultValue={undefined}
-                  name={`shoes.${i}.footOptionId` as const}
-                  rules={{
-                    required: valueIsRequiredMessage(
-                      values.shoe.fields.footOption,
-                    ),
-                  }}
-                  render={({ field: { onChange, value } }) => (
-                    <>
-                      <ThemedDropdown
-                        data={footOptionsDropDown}
-                        value={value}
-                        onChange={(item: FootOptionModel) => {
-                          onChange(item.footOptionId);
-                        }}
-                        valueField={values.footOption.fields.footOptionId}
-                        labelField={values.footOption.fields.name}
-                        placeholder={values.footOption.dropDownPlaceholderValue}
-                      />
-                      <RequiredStar styles={styles.showOnlyOnPhones} />
-                    </>
-                  )}
-                />
-                {formErrors.shoes?.[i]?.footOptionId && (
-                  <ErrorMessage
-                    message={formErrors.shoes?.[i].footOptionId.message}
-                  />
-                )}
-              </View>
-            </React.Fragment>
-          ))}
+          {isEditable && (
+            <ShoeComponent
+              shoesFields={shoesFields}
+              width={width}
+              control={control}
+              isEditable={isEditable}
+              removeShoe={removeShoe}
+              formErrors={formErrors}
+              footOptionsDropDown={footOptionsDropDown}
+              shoe={shoe}
+            />
+          )}
 
           {isMobile(width) && (
             <FileComponent
@@ -649,10 +641,11 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
               formErrors={formErrors}
               pickImage={pickImage}
               shoe={shoe}
+              isEditable={isEditable}
             />
           )}
 
-          {shoesFields.length > values.defaultValues.number && (
+          {isEditable && shoesFields.length > values.defaultValues.number && (
             <Button
               buttonText={shoe ? "Update" : values.defaultValues.buttonText}
               onPress={handleSubmit(onSubmit)}
@@ -678,6 +671,7 @@ interface FileComponentProps {
   readonly width: number;
   readonly formErrors: FieldErrors<ShoeCollectionModel>;
   readonly shoe?: ShoeCollectionModel;
+  readonly isEditable: boolean;
 }
 
 function FileComponent({
@@ -690,20 +684,23 @@ function FileComponent({
   width,
   formErrors,
   shoe,
+  isEditable,
 }: FileComponentProps) {
   const styles = currentStyles(width);
 
   return (
     <>
-      <Button
-        buttonStyles={[styles.marginBottom, { marginTop: 50 }]}
-        buttonText={values.file.addText}
-        onPress={() =>
-          appendFile({
-            shoeCollectionId: shoe?.shoeCollectionId,
-          })
-        }
-      />
+      {isEditable && (
+        <Button
+          buttonStyles={[styles.marginBottom, { marginTop: 50 }]}
+          buttonText={values.file.addText}
+          onPress={() =>
+            appendFile({
+              shoeCollectionId: shoe?.shoeCollectionId,
+            })
+          }
+        />
+      )}
 
       {files.map((field, i) => (
         <React.Fragment key={`${values.file.fields.file}${i + 1}`}>
@@ -711,7 +708,7 @@ function FileComponent({
             <ErrorMessage message={formErrors.files[i]?.file.message} />
           )}
           <View style={desktopStyles.sideBySide}>
-            <MinusButton onPress={() => removeFileModel(i)} />
+            {isEditable && <MinusButton onPress={() => removeFileModel(i)} />}
             <ThemedText
               style={[
                 mobileStyles.h1,
@@ -722,7 +719,7 @@ function FileComponent({
                 ? `${values.file.buttons.chosen}`
                 : `${values.file.fields.file} ${i + 1}`}
             </ThemedText>
-            {!isMobile(width) && (
+            {isEditable && !isMobile(width) && (
               <Button
                 buttonText={
                   watch(`files.${i}.file` as const)
@@ -758,13 +755,17 @@ function FileComponent({
                     <ThemedText style={{ marginRight: 8 }}>
                       Primary Photo:
                     </ThemedText>
-                    <Checkbox value={value} onValueChange={onChange} />
+                    <Checkbox
+                      value={value}
+                      onValueChange={onChange}
+                      disabled={!isEditable}
+                    />
                   </View>
                 )}
               />
             )}
           />
-          {isMobile(width) && (
+          {isEditable && isMobile(width) && (
             <Button
               buttonText={
                 watch(`files.${i}.file` as const)
@@ -778,6 +779,138 @@ function FileComponent({
       ))}
     </>
   );
+}
+
+interface ShoeComponentProps {
+  width: number;
+  readonly control: Control<ShoeCollectionModel, any, ShoeCollectionModel>;
+  readonly shoe?: ShoeCollectionModel;
+  readonly isEditable: boolean;
+  readonly formErrors: FieldErrors<ShoeCollectionModel>;
+  readonly removeShoe: UseFieldArrayRemove;
+  readonly shoesFields: FieldArrayWithId<ShoeCollectionModel, "shoes", "id">[];
+  readonly footOptionsDropDown: FootOptionModel[];
+}
+
+function ShoeComponent({
+  width,
+  control,
+  formErrors,
+  removeShoe,
+  shoesFields,
+  footOptionsDropDown,
+  isEditable,
+  shoe,
+}: ShoeComponentProps) {
+  const styles = currentStyles(width);
+
+  return shoesFields.map((field, i) => (
+    <React.Fragment key={`${values.shoeCollection.fields.shoe}${i + 1}`}>
+      <View style={styles.sideBySide}>
+        <ThemedText
+          style={[mobileStyles.h1, { marginRight: 8 }]}
+        >{`${values.shoeCollection.fields.shoe} ${i + 1}`}</ThemedText>
+        {isEditable && <MinusButton onPress={() => removeShoe(i)} />}
+      </View>
+      <View style={styles.sideBySide}>
+        <ThemedText style={[mobileStyles.text, styles.sideBySideChildText]}>
+          {values.shoe.fields.nickName}
+        </ThemedText>
+        {isEditable ? (
+          <Controller
+            control={control}
+            name={`shoes.${i}.nickName` as const}
+            defaultValue={values.defaultValues.string}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue={values.shoe.fields.nickName}
+                onBlur={onBlur}
+                value={value}
+                onChange={onChange}
+                styles={styles.sideBySideChild}
+              />
+            )}
+          />
+        ) : (
+          <>
+            <ThemedText>NickName</ThemedText>
+            <ThemedText>{shoe?.shoes[i].nickName}</ThemedText>
+          </>
+        )}
+        <ThemedText style={[mobileStyles.text, styles.sideBySideChildText]}>
+          {values.shoe.fields.size}
+          {isEditable && <RequiredStar />}
+        </ThemedText>
+        {isEditable ? (
+          <>
+            <Controller
+              control={control}
+              defaultValue={values.defaultValues.number}
+              name={`shoes.${i}.size` as const}
+              rules={{
+                required: valueIsRequiredMessage(values.shoe.fields.size),
+              }}
+              render={({ field: { onChange, onBlur, value } }) => (
+                <>
+                  <ThemedNumberInput
+                    placeHolderValue={values.shoe.fields.size}
+                    onBlur={onBlur}
+                    value={value}
+                    styles={styles.sideBySideChild}
+                    onChange={onChange}
+                  />
+                  <RequiredStar styles={styles.showOnlyOnPhones} />
+                </>
+              )}
+            />
+            {formErrors.shoes?.[i]?.size && (
+              <ErrorMessage message={formErrors.shoes?.[i].size.message} />
+            )}
+          </>
+        ) : (
+          <ThemedText>{shoe?.shoes[i].size}</ThemedText>
+        )}
+        <ThemedText style={[mobileStyles.text, styles.sideBySideChildText]}>
+          {values.shoe.fields.footOption}
+          {isEditable && <RequiredStar />}
+        </ThemedText>
+        {isEditable ? (
+          <>
+            <Controller
+              control={control}
+              defaultValue={undefined}
+              name={`shoes.${i}.footOptionId` as const}
+              rules={{
+                required: valueIsRequiredMessage(values.shoe.fields.footOption),
+              }}
+              render={({ field: { onChange, value } }) => (
+                <>
+                  <ThemedDropdown
+                    data={footOptionsDropDown}
+                    value={value}
+                    onChange={(item: FootOptionModel) => {
+                      onChange(item.footOptionId);
+                    }}
+                    valueField={values.footOption.fields.footOptionId}
+                    labelField={values.footOption.fields.name}
+                    placeholder={values.footOption.dropDownPlaceholderValue}
+                  />
+                  <RequiredStar styles={styles.showOnlyOnPhones} />
+                </>
+              )}
+            />
+            {formErrors.shoes?.[i]?.footOptionId && (
+              <ErrorMessage
+                message={formErrors.shoes?.[i].footOptionId.message}
+              />
+            )}
+          </>
+        ) : (
+          <ThemedText>{shoe?.shoes[i].foodOptionName}</ThemedText>
+        )}
+      </View>
+    </React.Fragment>
+  ));
 }
 
 export default ShoeInfo;
