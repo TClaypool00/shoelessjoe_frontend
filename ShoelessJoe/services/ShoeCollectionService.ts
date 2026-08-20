@@ -4,6 +4,7 @@ import {
   apiPostCreateAsync,
   apiPutUpdateAsync,
 } from "@/helpers/ServiceHelper";
+import { ForSellShoeParameters } from "@/models/parameters/ForSellShoeParameters";
 import { ShoeCollectionParameters } from "@/models/parameters/ShoeCollectionParameters";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
 import { ShoeCollectionViewModelAndPages } from "@/models/withIndexes/ShoeCollectionViewModelAndPages";
@@ -15,6 +16,13 @@ export function getAllShoeCollectionsAsync(params?: ShoeCollectionParameters) {
     ShoeCollectionViewModelAndPages,
     ShoeCollectionParameters
   >(table, params);
+}
+
+export function getForSaleShoeCollectionsAsync(params?: ForSellShoeParameters) {
+  return apiGetAllAsync<ShoeCollectionViewModelAndPages, ForSellShoeParameters>(
+    `${table}/ForSale`,
+    params,
+  );
 }
 
 export function getShoeCollectionByIdAsync(id: number) {
