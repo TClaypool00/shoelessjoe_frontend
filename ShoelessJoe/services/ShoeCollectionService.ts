@@ -11,44 +11,48 @@ import { ShoeCollectionViewModelAndPages } from "@/models/withIndexes/ShoeCollec
 
 const table = "shoeCollections";
 
-export function getAllShoeCollectionsAsync(params?: ShoeCollectionParameters) {
+export const getAllShoeCollectionsAsync = (
+  params?: ShoeCollectionParameters,
+) => {
   return apiGetAllAsync<
     ShoeCollectionViewModelAndPages,
     ShoeCollectionParameters
   >(table, params);
-}
+};
 
-export function getForSaleShoeCollectionsAsync(params?: ForSellShoeParameters) {
+export const getForSaleShoeCollectionsAsync = (
+  params?: ForSellShoeParameters,
+) => {
   return apiGetAllAsync<ShoeCollectionViewModelAndPages, ForSellShoeParameters>(
     `${table}/ForSale`,
     params,
   );
-}
+};
 
-export function getShoeCollectionByIdAsync(id: number) {
+export const getShoeCollectionByIdAsync = (id: number) => {
   return apiGetSingleAsync<ShoeCollectionModel, undefined>(table, id);
-}
+};
 
-export function createShoeCollectionAsync(
+export const createShoeCollectionAsync = (
   body: FormData,
   hasPictures?: boolean,
-) {
+) => {
   return apiPostCreateAsync<ShoeCollectionModel, FormData>(
     table,
     body,
     hasPictures,
   );
-}
+};
 
-export function updateShoeCollectionAsync(
+export const updateShoeCollectionAsync = (
   body: FormData,
   id: number,
   hasPicture?: boolean,
-) {
+) => {
   return apiPutUpdateAsync<ShoeCollectionModel, FormData>(
     table,
     id,
     body,
     hasPicture,
   );
-}
+};

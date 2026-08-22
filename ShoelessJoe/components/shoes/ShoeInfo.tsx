@@ -65,6 +65,18 @@ interface ShoeInfoProps {
 }
 
 const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
+  //#region Essential variables
+  const { width, height } = useWindowDimensions();
+  const { setErrors, clearErrors, setOkMessage, user } = useAuth();
+  const styles = currentStyles(width);
+  const shoeCollection = shoe;
+  const setShoeCollection = setShoe;
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  //#endregion
+
+  //#region UseForm
+  //#region Controls
   const {
     control,
     setValue,
@@ -79,33 +91,9 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     handleSubmit: purchaseHandleSubmit,
     formState: { errors },
   } = useForm<PurchaseModel>();
+  //#endregion
 
-  const { width, height } = useWindowDimensions();
-  const { setErrors, clearErrors, setOkMessage, user } = useAuth();
-  const [showManufacterModal, setShowManufacterModal] = useState(false);
-  const [showModelModal, setShowModelModal] = useState(false);
-  const [isEditable, setIsEditable] = useState(false);
-  const [preparingToBuy, setPreparingToBuy] = useState(false);
-  const [manufacterDropDown, setManufacterDropDown] = useState<
-    ManufacturerModel[]
-  >([]);
-  const [footOptionsDropDown, setFootOptionsDropDown] = useState<
-    FootOptionModel[]
-  >([]);
-  const [modelDropDown, setModelDropDown] = useState<ModelModel[]>([]);
-  const [noManufactersFoundMessage, setNoManufactersFoundMessage] = useState(
-    values.defaultValues.string,
-  );
-  const [noModelsFoundMessage, setNoModelsFoundMessage] = useState(
-    values.defaultValues.string,
-  );
-
-  const styles = currentStyles(width);
-  const shoeCollection = shoe;
-  const setShoeCollection = setShoe;
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
+  //#region  Fields Arrays
   const {
     fields: shoesFields,
     append: appendShoe,
@@ -138,81 +126,9 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     remove: removeFile,
     replace: replaceFiles,
   } = useFieldArray({ control: control, name: "files" });
+  //#endregion
 
-  const isEditableOnClick = () => {
-    if (isEditable) {
-      setIsEditable(false);
-    } else {
-      setIsEditable(true);
-
-      setPreparingToBuy(false);
-    }
-  };
-
-  const getActiveFootOptions = useCallback(async () => {
-    clearErrors();
-
-    try {
-      let result = await getActiveFootOptionsAsync();
-
-      if (result.viewModels) {
-        setFootOptionsDropDown(result.viewModels);
-      }
-    } catch (error: any) {
-      setErrors(getErrors(error));
-    }
-  }, [clearErrors, setErrors]);
-
-  async function addShoe() {
-    if (shoesFields.length < values.shoe.maxLength) {
-      appendShoe({
-        isActive: true,
-        shoeId: values.defaultValues.number,
-        shoeCollectionId: values.defaultValues.number,
-      });
-    }
-
-    if (footOptionsDropDown.length === values.defaultValues.number) {
-      getActiveFootOptions();
-    }
-  }
-
-  const addShoeToPurchase = (shoeId: number) => {
-    appendPurchaseShoe({
-      purchaseShoeId: 0,
-      nickName: "",
-      selected: true,
-      purchaseId: 0,
-      shoeId: shoeId,
-    });
-  };
-
-  const prepareToBuyShoes = () => {
-    setPreparingToBuy(true);
-
-    purchaseSetValue("purchaseId", 0);
-    purchaseSetValue("buyerId", user?.userId);
-    purchaseSetValue("sellerId", shoeCollection?.userId);
-    purchaseSetValue("isActive", true);
-  };
-
-  const removeShoeFromPurchase = (shoeId: number) => {
-    const purchaseShoeIndex = purchaseShoeFields.findIndex(
-      (purchaseShoe) => Number(purchaseShoe.shoeId) === shoeId,
-    );
-
-    if (purchaseShoeIndex !== -1) {
-      removePurchaseShoe(purchaseShoeIndex);
-    }
-  };
-
-  const removeFileModel = (index: number) => {
-    setValue(`files.${index}.file` as const, undefined);
-    setValue(`files.${index}.isActive` as const, undefined);
-
-    removeFile(index);
-  };
-
+  //#region Submits Functions
   const onSubmit = async (data: ShoeCollectionModel) => {
     try {
       clearErrors();
@@ -264,71 +180,43 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       setErrors(getErrors(error));
     }
   };
+  //#endregion
+  //#endregion
 
-  const options: ImagePicker.ImagePickerOptions = {
-    mediaTypes: ["images"],
-    allowsEditing: true,
-    quality: values.image.options.quality,
-    aspect: [values.image.options.aspect[0], values.image.options.aspect[1]],
-  };
+  //#region useState variables
+  const [showManufacterModal, setShowManufacterModal] = useState(false);
+  const [showModelModal, setShowModelModal] = useState(false);
+  const [isEditable, setIsEditable] = useState(false);
+  const [preparingToBuy, setPreparingToBuy] = useState(false);
+  const [manufacterDropDown, setManufacterDropDown] = useState<
+    ManufacturerModel[]
+  >([]);
+  const [footOptionsDropDown, setFootOptionsDropDown] = useState<
+    FootOptionModel[]
+  >([]);
+  const [modelDropDown, setModelDropDown] = useState<ModelModel[]>([]);
+  const [noManufactersFoundMessage, setNoManufactersFoundMessage] = useState(
+    values.defaultValues.string,
+  );
+  const [noModelsFoundMessage, setNoModelsFoundMessage] = useState(
+    values.defaultValues.string,
+  );
+  //#endregion
 
-  const pickImage = async (index: number, useLibrary?: boolean) => {
-    useLibrary ??= true;
-
-    let result;
-
-    if (useLibrary === true) {
-      result = await ImagePicker.launchImageLibraryAsync(options);
-    } else {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-
-      if (permission.granted === false) {
-        clearErrors();
-
-        setErrors([values.image.errors.permission]);
-      }
-
-      result = await ImagePicker.launchCameraAsync(options);
-    }
-
-    if (!result.canceled) {
-      if (Platform.OS === "web") {
-        setValue(`files.${index}.file`, result.assets[0].file);
-      } else {
-        setValue(`files.${index}.file`, {
-          uri: result.assets[0].uri,
-          name: result.assets[0].fileName,
-          type: result.assets[0].mimeType,
-        } as any);
-      }
-
-      setValue(`files.${index}.isActive`, true);
-    }
-  };
-
-  const handelManufacterDropDownChange = async (item: ManufacturerModel) => {
+  //#region useCallback functions
+  const getActiveFootOptions = useCallback(async () => {
     clearErrors();
-    setModelDropDown([]);
-
-    let response;
-    let manufacturerId = Number(item.manufacturerId);
 
     try {
-      response = await getActiveModelsAsync({
-        manufacturerId: manufacturerId,
-      });
-      if (response.viewModels) {
-        setModelDropDown(response.viewModels);
+      let result = await getActiveFootOptionsAsync();
+
+      if (result.viewModels) {
+        setFootOptionsDropDown(result.viewModels);
       }
-      setNoModelsFoundMessage(values.defaultValues.string);
     } catch (error: any) {
-      if (error.statusCode === 404) {
-        setNoModelsFoundMessage(error.message);
-      } else {
-        setErrors(getErrors(error));
-      }
+      setErrors(getErrors(error));
     }
-  };
+  }, [clearErrors, setErrors]);
 
   const fillData = useCallback(() => {
     setValue("isActive", shoeCollection ? shoeCollection.isActive : true);
@@ -381,6 +269,138 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       );
     }
   }, [replaceFiles, replaceShoes, setValue, shoeCollection, user?.userId]);
+  //#endregion
+
+  //#region variables
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ["images"],
+    allowsEditing: true,
+    quality: values.image.options.quality,
+    aspect: [values.image.options.aspect[0], values.image.options.aspect[1]],
+  };
+
+  const pickImage = async (index: number, useLibrary?: boolean) => {
+    useLibrary ??= true;
+
+    let result;
+
+    if (useLibrary === true) {
+      result = await ImagePicker.launchImageLibraryAsync(options);
+    } else {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+      if (permission.granted === false) {
+        clearErrors();
+
+        setErrors([values.image.errors.permission]);
+      }
+
+      result = await ImagePicker.launchCameraAsync(options);
+    }
+
+    if (!result.canceled) {
+      if (Platform.OS === "web") {
+        setValue(`files.${index}.file`, result.assets[0].file);
+      } else {
+        setValue(`files.${index}.file`, {
+          uri: result.assets[0].uri,
+          name: result.assets[0].fileName,
+          type: result.assets[0].mimeType,
+        } as any);
+      }
+
+      setValue(`files.${index}.isActive`, true);
+    }
+  };
+  //#endregion
+
+  //#region Button Clicks
+  const isEditableOnClick = () => {
+    if (isEditable) {
+      setIsEditable(false);
+    } else {
+      setIsEditable(true);
+
+      setPreparingToBuy(false);
+    }
+  };
+
+  const addShoe = () => {
+    if (shoesFields.length < values.shoe.maxLength) {
+      appendShoe({
+        isActive: true,
+        shoeId: values.defaultValues.number,
+        shoeCollectionId: values.defaultValues.number,
+      });
+    }
+
+    if (footOptionsDropDown.length === values.defaultValues.number) {
+      getActiveFootOptions();
+    }
+  };
+
+  const addShoeToPurchase = (shoeId: number) => {
+    appendPurchaseShoe({
+      purchaseShoeId: 0,
+      nickName: "",
+      selected: true,
+      purchaseId: 0,
+      shoeId: shoeId,
+    });
+  };
+
+  const prepareToBuyShoes = () => {
+    setPreparingToBuy(true);
+
+    purchaseSetValue("purchaseId", 0);
+    purchaseSetValue("buyerId", user?.userId);
+    purchaseSetValue("sellerId", shoeCollection?.userId);
+    purchaseSetValue("isActive", true);
+  };
+
+  const removeShoeFromPurchase = (shoeId: number) => {
+    const purchaseShoeIndex = purchaseShoeFields.findIndex(
+      (purchaseShoe) => Number(purchaseShoe.shoeId) === shoeId,
+    );
+
+    if (purchaseShoeIndex !== -1) {
+      removePurchaseShoe(purchaseShoeIndex);
+    }
+  };
+
+  const removeFileModel = (index: number) => {
+    setValue(`files.${index}.file` as const, undefined);
+    setValue(`files.${index}.isActive` as const, undefined);
+
+    removeFile(index);
+  };
+  //#endregion
+
+  //#region Dropdown change event function
+  const handelManufacterDropDownChange = async (item: ManufacturerModel) => {
+    clearErrors();
+    setModelDropDown([]);
+
+    let response;
+    let manufacturerId = Number(item.manufacturerId);
+
+    try {
+      response = await getActiveModelsAsync({
+        manufacturerId: manufacturerId,
+      });
+      if (response.viewModels) {
+        setModelDropDown(response.viewModels);
+      }
+      setNoModelsFoundMessage(values.defaultValues.string);
+    } catch (error: any) {
+      if (error.statusCode === 404) {
+        setNoModelsFoundMessage(error.message);
+      } else {
+        setErrors(getErrors(error));
+      }
+    }
+  };
+  //#endregion
 
   //#region useEffect
   useEffect(() => {
@@ -388,7 +408,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   }, [fillData]);
 
   useEffect(() => {
-    async function getModelsDropdown(manufacturerId: number) {
+    const getModelsDropdown = async (manufacturerId: number) => {
       try {
         const response = await getActiveModelsAsync({
           manufacturerId,
@@ -404,7 +424,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           setErrors(getErrors(error));
         }
       }
-    }
+    };
 
     if (!shoeCollection?.manufacturerId) {
       setIsEditable(true);
@@ -423,7 +443,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       return;
     }
 
-    async function getManufacturersDropdown() {
+    const getManufacturersDropdown = async () => {
       try {
         const response = await getActiveManufacturersAsync();
 
@@ -437,18 +457,20 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           setErrors(getErrors(error));
         }
       }
-    }
+    };
 
     getActiveFootOptions();
     getManufacturersDropdown();
   }, [isEditable, getActiveFootOptions, setErrors]);
   //#endregion
 
+  //#region Carousel  functions
   const renderItem = ({ item }: { item: FileModel }) => (
     <View>
       {item.imageURL && <AuthenticatedImage imageUrl={item.imageURL} />}
     </View>
   );
+  //#endregion
 
   return (
     <>

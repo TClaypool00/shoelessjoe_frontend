@@ -1,6 +1,6 @@
 import { ScrollView } from "react-native";
 
-export function scrollTo(view: React.RefObject<ScrollView | null>) {
+export const scrollTo = (view: React.RefObject<ScrollView | null>) => {
   const scrollView = view.current;
 
   if (scrollView) {
@@ -9,4 +9,4 @@ export function scrollTo(view: React.RefObject<ScrollView | null>) {
       animated: true,
     });
   }
-}
+};

@@ -3,8 +3,8 @@ import { PurchaseModel } from "@/models/PurchaseModel";
 
 const table = "purchases";
 
-export async function createPurchaseAsync(
+export const createPurchaseAsync = (
   body: PurchaseModel,
-): Promise<PurchaseModel> {
+): Promise<PurchaseModel> => {
   return apiPostCreateAsync<PurchaseModel, PurchaseModel>(table, body);
-}
+};

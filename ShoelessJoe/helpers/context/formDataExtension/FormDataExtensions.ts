@@ -5,6 +5,3 @@ declare global {
     fillShoeCollection(shoeCollection: ShoeCollectionModel): void;
   }
 }
-
-export { };
-

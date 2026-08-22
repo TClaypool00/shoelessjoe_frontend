@@ -9,6 +9,7 @@ const api = create({
   timeout: CONFIG.TIMEOUT,
 });
 
+//#region Interceptors
 api.interceptors.request.use((config) => {
   const token = getItem("token");
   if (token) {
@@ -58,32 +59,34 @@ api.interceptors.response.use(
     }
   },
 );
+//#endregion
 
-export function saveItem(key: string, value: string): void {
+//#region  Functions
+export const saveItem = (key: string, value: string): void => {
   if (Platform.OS === "web") {
     localStorage.setItem(key, value);
   } else {
     SecureStore.setItem(key, value);
   }
-}
+};
 
-export function getItem(key: string): string | null {
+export const getItem = (key: string): string | null => {
   if (Platform.OS === "web") {
     return localStorage.getItem(key);
   } else {
     return SecureStore.getItem(key);
   }
-}
+};
 
-export async function removeItem(key: string): Promise<void> {
+export const removeItem = async (key: string): Promise<void> => {
   if (Platform.OS === "web") {
     localStorage.removeItem(key);
   } else {
     await SecureStore.deleteItemAsync(key);
   }
-}
+};
 
-export function getErrors(error: any): string[] {
+export const getErrors = (error: any): string[] => {
   const errorList: string[] = [];
 
   if (error) {
@@ -99,7 +102,8 @@ export function getErrors(error: any): string[] {
   }
 
   return errorList;
-}
+};
+//#endregion
 
 interface AxiosBackendError {
   message?: string | string[];

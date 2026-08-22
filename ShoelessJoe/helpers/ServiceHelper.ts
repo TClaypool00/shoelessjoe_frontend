@@ -1,11 +1,15 @@
 import { AxiosResponse } from "axios";
 import api from "./axiosHelper";
 
+//#region Header Objects
 const JSONHeader = { "Content-Type": "application/json" };
 const multipartHeaders = {
   "Content-Type": "multipart/form-data",
 };
+//#endregion
 
+//#region Methods
+//#region GET Methods
 export const apiGetAsync = async <T, P>(
   url: string,
   params?: P,
@@ -35,7 +39,9 @@ export const apiGetSingleAsync = <T, P>(
 ): Promise<T> => {
   return apiGetAsync<T, P>(`${table}/${id}`, params);
 };
+//#endregion
 
+//#region POST Methods
 export const apiPostAsync = async <T, D>(
   url: string,
   data?: D,
@@ -63,7 +69,9 @@ export const apiPostCreateAsync = <T, D>(
 ): Promise<T> => {
   return apiPostAsync<T, D>(`${table}/`, data, hasPictures);
 };
+//#endregion
 
+//#region  PUT Methods
 export const apiPutAsync = async <T, D>(
   url: string,
   data?: D,
@@ -92,7 +100,9 @@ export const apiPutUpdateAsync = async <T, D>(
 ): Promise<T> => {
   return apiPutAsync<T, D>(`${table}/${id}`, data, hasPicture);
 };
+//#endregion
 
+//#region  DELETE Methods
 export const apiDeleteByIdAsync = async <T>(
   table: string,
   id: number,
@@ -103,3 +113,5 @@ export const apiDeleteByIdAsync = async <T>(
 
   return response.data;
 };
+//#endregion
+//#endregion

@@ -71,9 +71,9 @@ const ManufacterInfo = ({
   }
 
   useEffect(() => {
-    function fillData() {
+    const fillData = () => {
       setValue("isActive", true);
-    }
+    };
 
     fillData();
   }, [setValue]);

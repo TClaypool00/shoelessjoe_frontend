@@ -4,9 +4,9 @@ import { FootOptionViewModelAndPages } from "@/models/withIndexes/FootOptionView
 
 const table = "footoptions";
 
-export function getActiveFootOptionsAsync(params?: BaseParameters) {
+export const getActiveFootOptionsAsync = (params?: BaseParameters) => {
   return apiGetAllActiveAsync<FootOptionViewModelAndPages, BaseParameters>(
     table,
     params,
   );
-}
+};

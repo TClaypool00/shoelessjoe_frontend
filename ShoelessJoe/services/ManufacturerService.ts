@@ -9,29 +9,29 @@ import { ManufacturerModelAndPages } from "@/models/withIndexes/ManufactureModel
 
 const table: string = "manufacturers";
 
-export function getActiveManufacturersAsync(
+export const getActiveManufacturersAsync = (
   params?: BaseParameters,
-): Promise<ManufacturerModelAndPages> {
+): Promise<ManufacturerModelAndPages> => {
   return apiGetAllActiveAsync<ManufacturerModelAndPages, BaseParameters>(
     table,
     params,
   );
-}
+};
 
-export async function createManufacturerAsync(params: ManufacturerModel) {
+export const createManufacturerAsync = (params: ManufacturerModel) => {
   return apiPostCreateAsync<ManufacturerModel, ManufacturerModel>(
     table,
     params,
   );
-}
+};
 
-export async function updateManufacturerAsync(
+export const updateManufacturerAsync = (
   id: number,
   params: ManufacturerModel,
-) {
+) => {
   return apiPutUpdateAsync<ManufacturerModel, ManufacturerModel>(
     table,
     id,
     params,
   );
-}
+};

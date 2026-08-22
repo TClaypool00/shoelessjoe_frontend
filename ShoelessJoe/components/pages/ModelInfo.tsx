@@ -50,7 +50,7 @@ const ModelInfo = ({
   const heading = (create ? "Create" : "Update") + " Model";
   const { setErrors } = useAuth();
 
-  async function onSubmit(data: ModelModel) {
+  const onSubmit = async (data: ModelModel) => {
     let result: ModelModel;
     try {
       if (create) {
@@ -73,7 +73,7 @@ const ModelInfo = ({
     if (setShowModelModal) {
       setShowModelModal(false);
     }
-  }
+  };
 
   useEffect(() => {
     function fillData() {
@@ -138,7 +138,7 @@ const ModelInfo = ({
               onChange={(item: ManufacturerModel) => {
                 onChange(item.manufacturerId);
                 if (setShoeCollectionValue) {
-                  setShoeCollectionValue("manufactererId", item.manufacturerId);
+                  setShoeCollectionValue("manufacturerId", item.manufacturerId);
                 }
               }}
               labelField="manufacturerName"

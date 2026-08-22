@@ -37,6 +37,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
   const [okMessage, setOkMessage] = useState(values.defaultValues.string);
   const colorScheme = useColorScheme();
 
+  //#region  useEffect
   useEffect(() => {
     const token = getItem("token");
     const refreshToken = getItem("refreshToken");
@@ -52,7 +53,9 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
 
     setIsReady(true);
   }, []);
+  //#endregion
 
+  //#region useCallback
   const login = useCallback((model: UserModel): void => {
     saveItem("token", String(model.token));
     saveItem("refreshToken", String(model.refreshToken));
@@ -77,6 +80,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
   const clearErrors = () => {
     setErrors([]);
   };
+  //#endregion
 
   const value = useMemo(
     () => ({

@@ -20,7 +20,7 @@ interface InputModeProps {
   readonly inputMode?: InputModeOptions;
 }
 
-function ThemedTextInput({
+const ThemedTextInput = ({
   placeHolderValue,
   styles,
   value,
@@ -28,7 +28,7 @@ function ThemedTextInput({
   onChange,
   secureTextEntry,
   inputMode = "text",
-}: ThemedTextInputProps) {
+}: ThemedTextInputProps) => {
   const isDarkMode: boolean = useColorScheme() === "dark";
 
   return (
@@ -51,7 +51,7 @@ function ThemedTextInput({
       ]}
     />
   );
-}
+};
 
 export default ThemedTextInput;
 
