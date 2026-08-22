@@ -16,7 +16,6 @@ interface ShoeCollectionModel extends BaseModel, MessageModel {
   readonly files?: FileModel[];
   readonly primaryPhoto?: FileModel;
   readonly shoes: ShoeModel[];
-  //TODO: Need to model and manufacter drop downs data
 }
 
 export type { ShoeCollectionModel };
