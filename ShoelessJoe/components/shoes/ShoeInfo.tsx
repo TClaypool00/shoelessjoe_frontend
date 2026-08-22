@@ -35,13 +35,7 @@ import {
   useForm,
   UseFormWatch,
 } from "react-hook-form";
-import {
-  FlatList,
-  Platform,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, Platform, useWindowDimensions, View } from "react-native";
 import values from "../../app.json";
 import Button from "../Button";
 import ErrorMessage from "../ErrorMessage";
@@ -66,7 +60,7 @@ interface ShoeInfoProps {
 
 const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   //#region Essential variables
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const { setErrors, clearErrors, setOkMessage, user } = useAuth();
   const styles = currentStyles(width);
   const shoeCollection = shoe;
@@ -649,31 +643,28 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                 removeShoe={removeShoe}
                 formErrors={formErrors}
                 footOptionsDropDown={footOptionsDropDown}
-                shoe={shoe}
+                shoe={shoeCollection}
                 addShoeToPurchase={addShoeToPurchase}
                 removeShoeFromPurchase={removeShoeFromPurchase}
               />
             </>
           )}
 
-          {!isMobile(width) && shoe?.isEditable && (
-            <View style={isEditable ? { height: height * 0.5 } : undefined}>
-              <ScrollView nestedScrollEnabled={true}>
-                <FileComponent
-                  appendFile={appendFile}
-                  files={files}
-                  width={width}
-                  removeFileModel={removeFileModel}
-                  control={control}
-                  watch={watch}
-                  pickImage={pickImage}
-                  formErrors={formErrors}
-                  shoe={shoe}
-                  isEditable={isEditable}
-                />
-              </ScrollView>
-            </View>
-          )}
+          {!isMobile(width) &&
+            (shoeCollection?.isEditable || (!shoeCollection && isEditable)) && (
+              <FileComponent
+                appendFile={appendFile}
+                files={files}
+                removeFileModel={removeFileModel}
+                control={control}
+                width={width}
+                watch={watch}
+                formErrors={formErrors}
+                pickImage={pickImage}
+                shoe={shoeCollection}
+                isEditable={isEditable}
+              />
+            )}
 
           {!isEditable &&
             !preparingToBuy &&
@@ -760,36 +751,45 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
             </React.Fragment>
           )}
           {isEditable && (
-            <ShoeComponent
-              shoesFields={shoesFields}
-              width={width}
-              control={control}
-              purchaseShoeFields={purchaseShoeFields}
-              isEditable={isEditable}
-              preparingToBuy={preparingToBuy}
-              removeShoe={removeShoe}
-              formErrors={formErrors}
-              footOptionsDropDown={footOptionsDropDown}
-              shoe={shoe}
-              addShoeToPurchase={addShoeToPurchase}
-              removeShoeFromPurchase={removeShoeFromPurchase}
-            />
+            <>
+              {preparingToBuy && errors.purchaseShoes?.root && (
+                <ErrorMessage
+                  styles={{ paddingBottom: 0, paddingTop: 20 }}
+                  message={errors.purchaseShoes.root.message}
+                />
+              )}
+              <ShoeComponent
+                shoesFields={shoesFields}
+                width={width}
+                control={control}
+                purchaseShoeFields={purchaseShoeFields}
+                isEditable={isEditable}
+                preparingToBuy={preparingToBuy}
+                removeShoe={removeShoe}
+                formErrors={formErrors}
+                footOptionsDropDown={footOptionsDropDown}
+                shoe={shoeCollection}
+                addShoeToPurchase={addShoeToPurchase}
+                removeShoeFromPurchase={removeShoeFromPurchase}
+              />
+            </>
           )}
 
-          {isMobile(width) && shoe?.isEditable && (
-            <FileComponent
-              appendFile={appendFile}
-              files={files}
-              removeFileModel={removeFileModel}
-              control={control}
-              width={width}
-              watch={watch}
-              formErrors={formErrors}
-              pickImage={pickImage}
-              shoe={shoe}
-              isEditable={isEditable}
-            />
-          )}
+          {isMobile(width) &&
+            (shoeCollection?.isEditable || (!shoeCollection && isEditable)) && (
+              <FileComponent
+                appendFile={appendFile}
+                files={files}
+                removeFileModel={removeFileModel}
+                control={control}
+                width={width}
+                watch={watch}
+                formErrors={formErrors}
+                pickImage={pickImage}
+                shoe={shoeCollection}
+                isEditable={isEditable}
+              />
+            )}
 
           {isEditable && shoesFields.length > values.defaultValues.number && (
             <Button
@@ -835,7 +835,7 @@ function FileComponent({
   const styles = currentStyles(width);
 
   return (
-    <>
+    <View>
       {isEditable && (
         <Button
           buttonStyles={[styles.marginBottom, { marginTop: 50 }]}
@@ -853,7 +853,12 @@ function FileComponent({
           {formErrors.files?.[i]?.file && (
             <ErrorMessage message={formErrors.files[i]?.file.message} />
           )}
-          <View style={desktopStyles.sideBySide}>
+          <View
+            style={[
+              desktopStyles.sideBySide,
+              !isMobile(width) ? { marginTop: 50 } : undefined,
+            ]}
+          >
             {isEditable && <MinusButton onPress={() => removeFileModel(i)} />}
             <ThemedText
               style={[
@@ -923,7 +928,7 @@ function FileComponent({
           )}
         </React.Fragment>
       ))}
-    </>
+    </View>
   );
 }
 
