@@ -3,6 +3,7 @@ import { RootStackParamList } from "@/models/TopTabParamList ";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Redirect } from "expo-router";
 import Index from "./index";
+import PurchaseDetailsScreen from "./purchases/details";
 import ShoesScreen from "./shoes";
 import CreateScreen from "./shoes/create";
 import ShoeDetailsScreen from "./shoes/details";
@@ -40,6 +41,12 @@ export default function AppLayout() {
         name="shoes/details"
         component={ShoeDetailsScreen}
         options={{ title: "Shoe Details" }}
+      />
+
+      <Stack.Screen
+        name="purchases/details"
+        component={PurchaseDetailsScreen}
+        options={{ title: "Purchase Details" }}
       />
     </Stack.Navigator>
   );

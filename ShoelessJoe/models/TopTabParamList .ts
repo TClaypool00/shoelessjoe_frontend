@@ -5,6 +5,7 @@ export type RootStackParamList = {
   "shoes/create": undefined;
   "shoes/index": undefined;
   "shoes/details": { id?: number };
+  "purchases/details": { id?: number };
 };
 
 export type HomeScreenProps = NativeStackScreenProps<
@@ -24,4 +25,9 @@ export type ShoesScreenProps = NativeStackScreenProps<
 export type ShoeDetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
   "shoes/details"
+>;
+
+export type PurchaseDetailsScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  "purchases/details"
 >;
