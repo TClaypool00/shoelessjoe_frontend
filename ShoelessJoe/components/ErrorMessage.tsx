@@ -4,7 +4,7 @@ import { ThemedText } from "./themed-text";
 
 function ErrorMessage({ message, styles }: MessageProps) {
   return (
-    <ThemedText style={[styles, mobileStyles.error, { paddingBottom: 20 }]}>
+    <ThemedText style={[mobileStyles.error, { paddingBottom: 20 }, styles]}>
       {message}
     </ThemedText>
   );
