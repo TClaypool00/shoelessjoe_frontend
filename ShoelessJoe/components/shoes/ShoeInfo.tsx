@@ -6,8 +6,10 @@ import { FileModel } from "@/models/FileModel";
 import { FootOptionModel } from "@/models/FootOptionModel";
 import { ManufacturerModel } from "@/models/ManufactureModel";
 import { ModelModel } from "@/models/ModelModel";
+import { PurchaseModel } from "@/models/PurchaseModel";
 import { ShoeCollectionModel } from "@/models/ShoeCollectionModel";
 import { ShoeModel } from "@/models/ShoeModel";
+import { RootStackParamList } from "@/models/TopTabParamList ";
 import { getActiveFootOptionsAsync } from "@/services/FootOptionService";
 import { getActiveManufacturersAsync } from "@/services/ManufacturerService";
 import { getActiveModelsAsync } from "@/services/ModelService";
@@ -15,7 +17,10 @@ import {
   createShoeCollectionAsync,
   updateShoeCollectionAsync,
 } from "@/services/ShoeCollectionService";
+import { createPurchaseAsync } from "@/services/purchaseService";
 import { currentStyles, desktopStyles, mobileStyles } from "@/styles/styles";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Checkbox } from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
 import React, { useCallback, useEffect, useState } from "react";
@@ -80,6 +85,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   const [showManufacterModal, setShowManufacterModal] = useState(false);
   const [showModelModal, setShowModelModal] = useState(false);
   const [isEditable, setIsEditable] = useState(false);
+  const [preparingToBuy, setPreparingToBuy] = useState(false);
   const [manufacterDropDown, setManufacterDropDown] = useState<
     ManufacturerModel[]
   >([]);
@@ -97,6 +103,8 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   const styles = currentStyles(width);
   const shoeCollection = shoe;
   const setShoeCollection = setShoe;
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const {
     fields: shoesFields,
@@ -203,9 +211,9 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     setValue(`files.${index}.isActive` as const, undefined);
 
     removeFile(index);
-  }
+  };
 
-  async function onSubmit(data: ShoeCollectionModel) {
+  const onSubmit = async (data: ShoeCollectionModel) => {
     try {
       clearErrors();
 
@@ -403,10 +411,18 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       return;
     }
 
+    if (!isEditable) {
+      return;
+    }
+
     getModelsDropdown(shoeCollection.manufacturerId);
-  }, [shoeCollection, setErrors]);
+  }, [isEditable, shoeCollection, setErrors]);
 
   useEffect(() => {
+    if (!isEditable) {
+      return;
+    }
+
     async function getManufacturersDropdown() {
       try {
         const response = await getActiveManufacturersAsync();
@@ -421,10 +437,6 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           setErrors(getErrors(error));
         }
       }
-    }
-
-    if (!isEditable) {
-      return;
     }
 
     getActiveFootOptions();
@@ -479,10 +491,12 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
         <View style={styles.centeredDivs}>
           {shoeCollection && (
             <View style={styles.sideBySide}>
-              <Button
-                buttonText={isEditable ? "Details" : "Edit"}
-                onPress={isEditableOnClick}
-              />
+              {shoeCollection && shoeCollection.isEditable && (
+                <Button
+                  buttonText={isEditable ? "Details" : "Edit"}
+                  onPress={isEditableOnClick}
+                />
+              )}
               {!isEditable && (
                 <FlatList
                   data={shoeCollection.files}
@@ -603,25 +617,25 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                   message={errors.purchaseShoes.root.message}
                 />
               )}
-            <ShoeComponent
-              shoesFields={shoesFields}
-              width={width}
-              control={control}
+              <ShoeComponent
+                shoesFields={shoesFields}
+                width={width}
+                control={control}
                 purchaseShoeFields={purchaseShoeFields}
-              isEditable={isEditable}
+                isEditable={isEditable}
                 preparingToBuy={preparingToBuy}
-              removeShoe={removeShoe}
-              formErrors={formErrors}
-              footOptionsDropDown={footOptionsDropDown}
-              shoe={shoe}
+                removeShoe={removeShoe}
+                formErrors={formErrors}
+                footOptionsDropDown={footOptionsDropDown}
+                shoe={shoe}
                 addShoeToPurchase={addShoeToPurchase}
                 removeShoeFromPurchase={removeShoeFromPurchase}
-            />
+              />
             </>
           )}
 
-          {!isMobile(width) && (
-            <View style={{ height: height * 0.5 }}>
+          {!isMobile(width) && shoe?.isEditable && (
+            <View style={isEditable ? { height: height * 0.5 } : undefined}>
               <ScrollView nestedScrollEnabled={true}>
                 <FileComponent
                   appendFile={appendFile}
@@ -664,8 +678,8 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                   buttonText="Cancel"
                   backgroundColor="red"
                 />
-            </View>
-          )}
+              </View>
+            )}
         </View>
 
         {/* 2nd child container */}
@@ -740,7 +754,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
             />
           )}
 
-          {isMobile(width) && (
+          {isMobile(width) && shoe?.isEditable && (
             <FileComponent
               appendFile={appendFile}
               files={files}
