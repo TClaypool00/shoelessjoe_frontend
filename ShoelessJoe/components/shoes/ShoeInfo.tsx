@@ -669,9 +669,20 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           {!isEditable &&
             !preparingToBuy &&
             shoeCollection &&
-            !shoeCollection.isEditable && (
+            !shoeCollection.isEditable &&
+            (shoeCollection.purchaseId ? (
+              <ThemedText
+                onPress={() =>
+                  navigation.navigate("purchases/details", {
+                    id: shoeCollection.purchaseId,
+                  })
+                }
+              >
+                Click here to view purchase details
+              </ThemedText>
+            ) : (
               <Button onPress={prepareToBuyShoes} buttonText="Buy Shoe(s)" />
-            )}
+            ))}
 
           {!isEditable &&
             preparingToBuy &&

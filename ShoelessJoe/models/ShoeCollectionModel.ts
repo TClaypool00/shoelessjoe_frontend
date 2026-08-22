@@ -11,6 +11,7 @@ interface ShoeCollectionModel extends BaseModel, MessageModel {
   readonly manufacturerId?: number;
   readonly manufacturerName?: string;
   readonly userId?: number;
+  readonly purchaseId?: number;
   readonly userDisplayName?: string;
   readonly isEditable?: boolean;
   readonly files?: FileModel[];

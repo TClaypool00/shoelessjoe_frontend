@@ -26,9 +26,13 @@ const DisplayShoes = ({ shoeCollection }: DisplayShoesProps) => {
             <Pressable
               key={shoe.shoeCollectionId}
               onPress={() =>
-                navigation.navigate("shoes/details", {
-                  id: shoe.shoeCollectionId,
-                })
+                shoe.purchaseId
+                  ? navigation.navigate("purchases/details", {
+                      id: shoe.purchaseId,
+                    })
+                  : navigation.navigate("shoes/details", {
+                      id: shoe.shoeCollectionId,
+                    })
               }
             >
               {shoe.primaryPhoto?.imageURL && (
