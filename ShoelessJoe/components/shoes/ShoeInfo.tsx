@@ -68,6 +68,13 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     formState: { errors: formErrors },
   } = useForm<ShoeCollectionModel>();
 
+  const {
+    control: purchaseControl,
+    setValue: purchaseSetValue,
+    handleSubmit: purchaseHandleSubmit,
+    formState: { errors },
+  } = useForm<PurchaseModel>();
+
   const { width, height } = useWindowDimensions();
   const { setErrors, clearErrors, setOkMessage, user } = useAuth();
   const [showManufacterModal, setShowManufacterModal] = useState(false);
@@ -102,6 +109,22 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   });
 
   const {
+    fields: purchaseShoeFields,
+    append: appendPurchaseShoe,
+    remove: removePurchaseShoe,
+  } = useFieldArray({
+    control: purchaseControl,
+    name: "purchaseShoes",
+    rules: {
+      required: "At least one shoe is required for purchase",
+      minLength: {
+        value: 1,
+        message: "At least one shoe is required for purchase",
+      },
+    },
+  });
+
+  const {
     fields: files,
     append: appendFile,
     remove: removeFile,
@@ -113,6 +136,8 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       setIsEditable(false);
     } else {
       setIsEditable(true);
+
+      setPreparingToBuy(false);
     }
   };
 
@@ -144,7 +169,36 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     }
   }
 
-  function removeFileModel(index: number) {
+  const addShoeToPurchase = (shoeId: number) => {
+    appendPurchaseShoe({
+      purchaseShoeId: 0,
+      nickName: "",
+      selected: true,
+      purchaseId: 0,
+      shoeId: shoeId,
+    });
+  };
+
+  const prepareToBuyShoes = () => {
+    setPreparingToBuy(true);
+
+    purchaseSetValue("purchaseId", 0);
+    purchaseSetValue("buyerId", user?.userId);
+    purchaseSetValue("sellerId", shoeCollection?.userId);
+    purchaseSetValue("isActive", true);
+  };
+
+  const removeShoeFromPurchase = (shoeId: number) => {
+    const purchaseShoeIndex = purchaseShoeFields.findIndex(
+      (purchaseShoe) => Number(purchaseShoe.shoeId) === shoeId,
+    );
+
+    if (purchaseShoeIndex !== -1) {
+      removePurchaseShoe(purchaseShoeIndex);
+    }
+  };
+
+  const removeFileModel = (index: number) => {
     setValue(`files.${index}.file` as const, undefined);
     setValue(`files.${index}.isActive` as const, undefined);
 
@@ -189,7 +243,19 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     } catch (error: any) {
       setErrors(getErrors(error));
     }
-  }
+  };
+
+  const onPurchaseSubmit = async (data: PurchaseModel) => {
+    clearErrors();
+
+    try {
+      const response = await createPurchaseAsync(data);
+
+      navigation.navigate("purchases/details", { id: response.purchaseId });
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    }
+  };
 
   const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ["images"],
@@ -530,16 +596,28 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           )}
 
           {!isEditable && (
+            <>
+              {preparingToBuy && errors.purchaseShoes?.root && (
+                <ErrorMessage
+                  styles={{ paddingBottom: 0, paddingTop: 20 }}
+                  message={errors.purchaseShoes.root.message}
+                />
+              )}
             <ShoeComponent
               shoesFields={shoesFields}
               width={width}
               control={control}
+                purchaseShoeFields={purchaseShoeFields}
               isEditable={isEditable}
+                preparingToBuy={preparingToBuy}
               removeShoe={removeShoe}
               formErrors={formErrors}
               footOptionsDropDown={footOptionsDropDown}
               shoe={shoe}
+                addShoeToPurchase={addShoeToPurchase}
+                removeShoeFromPurchase={removeShoeFromPurchase}
             />
+            </>
           )}
 
           {!isMobile(width) && (
@@ -558,6 +636,34 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                   isEditable={isEditable}
                 />
               </ScrollView>
+            </View>
+          )}
+
+          {!isEditable &&
+            !preparingToBuy &&
+            shoeCollection &&
+            !shoeCollection.isEditable && (
+              <Button onPress={prepareToBuyShoes} buttonText="Buy Shoe(s)" />
+            )}
+
+          {!isEditable &&
+            preparingToBuy &&
+            shoeCollection &&
+            !shoeCollection.isEditable && (
+              <View style={styles.sideBySide}>
+                <Button
+                  buttonStyles={[styles.sideBySideChild, { width: 100 }]}
+                  onPress={purchaseHandleSubmit(onPurchaseSubmit)}
+                  buttonText="Confirm"
+                />
+                <Button
+                  onPress={() => {
+                    setPreparingToBuy(false);
+                  }}
+                  buttonStyles={[styles.sideBySideChild, { width: 100 }]}
+                  buttonText="Cancel"
+                  backgroundColor="red"
+                />
             </View>
           )}
         </View>
@@ -622,11 +728,15 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
               shoesFields={shoesFields}
               width={width}
               control={control}
+              purchaseShoeFields={purchaseShoeFields}
               isEditable={isEditable}
+              preparingToBuy={preparingToBuy}
               removeShoe={removeShoe}
               formErrors={formErrors}
               footOptionsDropDown={footOptionsDropDown}
               shoe={shoe}
+              addShoeToPurchase={addShoeToPurchase}
+              removeShoeFromPurchase={removeShoeFromPurchase}
             />
           )}
 
@@ -784,29 +894,56 @@ function FileComponent({
 interface ShoeComponentProps {
   width: number;
   readonly control: Control<ShoeCollectionModel, any, ShoeCollectionModel>;
+  readonly purchaseShoeFields: FieldArrayWithId<
+    PurchaseModel,
+    "purchaseShoes",
+    "id"
+  >[];
   readonly shoe?: ShoeCollectionModel;
   readonly isEditable: boolean;
+  readonly preparingToBuy: boolean;
   readonly formErrors: FieldErrors<ShoeCollectionModel>;
   readonly removeShoe: UseFieldArrayRemove;
   readonly shoesFields: FieldArrayWithId<ShoeCollectionModel, "shoes", "id">[];
   readonly footOptionsDropDown: FootOptionModel[];
+  readonly addShoeToPurchase: (shoeId: number) => void;
+  readonly removeShoeFromPurchase: (shoeId: number) => void;
 }
 
 function ShoeComponent({
   width,
   control,
+  purchaseShoeFields,
+  preparingToBuy,
   formErrors,
   removeShoe,
   shoesFields,
   footOptionsDropDown,
   isEditable,
   shoe,
+  addShoeToPurchase,
+  removeShoeFromPurchase,
 }: ShoeComponentProps) {
   const styles = currentStyles(width);
 
   return shoesFields.map((field, i) => (
     <React.Fragment key={`${values.shoeCollection.fields.shoe}${i + 1}`}>
       <View style={styles.sideBySide}>
+        {preparingToBuy && (
+          <Checkbox
+            value={purchaseShoeFields.some(
+              (purchaseShoe) =>
+                Number(purchaseShoe.shoeId) === Number(field.shoeId),
+            )}
+            onValueChange={(selected: boolean) => {
+              if (selected) {
+                addShoeToPurchase(Number(field.shoeId));
+              } else {
+                removeShoeFromPurchase(Number(field.shoeId));
+              }
+            }}
+          />
+        )}
         <ThemedText
           style={[mobileStyles.h1, { marginRight: 8 }]}
         >{`${values.shoeCollection.fields.shoe} ${i + 1}`}</ThemedText>
