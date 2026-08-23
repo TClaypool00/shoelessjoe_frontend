@@ -339,6 +339,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       nickName: "",
       selected: true,
       purchaseId: 0,
+      isActive: true,
       shoeId: shoeId,
     });
   };
