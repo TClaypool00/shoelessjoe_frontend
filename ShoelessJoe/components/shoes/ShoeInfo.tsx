@@ -68,6 +68,9 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   const styles = currentStyles(width);
   const shoeCollection = shoe;
   const setShoeCollection = setShoe;
+  const shoeCollectionId = shoeCollection?.shoeCollectionId;
+  const shoeCollectionIsEditable = shoeCollection?.isEditable;
+  const manufacturerId = shoeCollection?.manufacturerId;
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   //#endregion
@@ -407,14 +410,14 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   }, [fillData]);
 
   useEffect(() => {
-    if (!shoeCollection?.shoeCollectionId) {
+    if (!shoeCollectionId) {
       return;
     }
 
     const loadPurchases = async () => {
       try {
         const response = await getAllPurchasesAsync({
-          shoeCollectionId: shoeCollection.shoeCollectionId,
+          shoeCollectionId,
           isActive: true,
         });
 
@@ -424,10 +427,10 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       }
     };
 
-    if (shoeCollection.isEditable && !isEditable) {
+    if (shoeCollectionIsEditable && !isEditable) {
       loadPurchases();
     }
-  }, [setErrors, shoeCollection, isEditable]);
+  }, [setErrors, shoeCollectionId, shoeCollectionIsEditable, isEditable]);
 
   useEffect(() => {
     const getModelsDropdown = async (manufacturerId: number) => {
@@ -448,7 +451,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       }
     };
 
-    if (!shoeCollection?.manufacturerId) {
+    if (!manufacturerId) {
       setIsEditable(true);
       return;
     }
@@ -457,8 +460,8 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
       return;
     }
 
-    getModelsDropdown(shoeCollection.manufacturerId);
-  }, [isEditable, shoeCollection, setErrors]);
+    getModelsDropdown(manufacturerId);
+  }, [isEditable, manufacturerId, setErrors]);
 
   useEffect(() => {
     if (!isEditable) {
@@ -1060,7 +1063,7 @@ function ShoeComponent({
   const styles = currentStyles(width);
 
   return shoesFields.map((field, i) => (
-    <React.Fragment key={`${values.shoeCollection.fields.shoe}${i + 1}`}>
+    <React.Fragment key={field.id}>
       <View style={styles.sideBySide}>
         {preparingToBuy && (
           <Checkbox

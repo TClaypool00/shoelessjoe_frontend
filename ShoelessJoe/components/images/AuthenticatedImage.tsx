@@ -12,17 +12,30 @@ const AuthenticatedImage = ({ imageUrl, style }: AuthenticatedImageProps) => {
 
   useEffect(() => {
     let objectUrl: string;
+    let isActive = true;
+    setUri(undefined);
 
     const loadImage = async () => {
-      const response = await getFileByUrl(String(imageUrl));
+      try {
+        const response = await getFileByUrl(String(imageUrl));
 
-      objectUrl = URL.createObjectURL(response.data);
-      setUri(objectUrl);
+        objectUrl = URL.createObjectURL(response.data);
+        if (isActive) {
+          setUri(objectUrl);
+        } else {
+          URL.revokeObjectURL(objectUrl);
+        }
+      } catch {
+        if (isActive) {
+          setUri(undefined);
+        }
+      }
     };
 
     loadImage();
 
     return () => {
+      isActive = false;
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }

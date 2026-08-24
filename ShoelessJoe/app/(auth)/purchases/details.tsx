@@ -254,25 +254,37 @@ const PurchaseDetailsScreen = ({
       return;
     }
 
+    let isActive = true;
+
     const loadData = async () => {
       clearErrors();
 
       try {
         const response = await getSingleAsync(id);
+        if (!isActive) {
+          return;
+        }
+
         setPurchase(response);
 
         const messagesResponse = await getAllPurchaseMessages({
           purchaseId: response.purchaseId ?? id,
         });
-        setPurchaseMessages(messagesResponse.viewModels ?? []);
+        if (isActive) {
+          setPurchaseMessages(messagesResponse.viewModels ?? []);
+        }
       } catch (error: any) {
-        if (error.statusCode !== values.httpErrors.notFound) {
+        if (isActive && error.statusCode !== values.httpErrors.notFound) {
           setErrors(getErrors(error));
         }
       }
     };
 
     loadData();
+
+    return () => {
+      isActive = false;
+    };
   }, [id, setErrors, navigation, clearErrors]);
   //#endregion
 
@@ -302,8 +314,10 @@ const PurchaseDetailsScreen = ({
           <View style={{ width: "80%" }}>
             {purchase.purchaseShoes &&
               purchase.purchaseShoes.length > 0 &&
-              purchase.purchaseShoes.map((item, i) => (
-                <React.Fragment key={item.purchaseShoeId}>
+              purchase.purchaseShoes.map((item, index) => (
+                <React.Fragment
+                  key={item.purchaseShoeId ?? `purchase-shoe-${index}`}
+                >
                   <ThemedText>Shoes:</ThemedText>
                   <ThemedText>{`Nickname: ${item.nickName}`}</ThemedText>
                   {purchase.isSeller && (
@@ -318,7 +332,7 @@ const PurchaseDetailsScreen = ({
                           <ThemedText>In Purchase?:</ThemedText>
                           <Checkbox
                             value={item.inPurchase}
-                            disabled={!isEditable && isUpdatingInPurchase}
+                            disabled={isUpdatingInPurchase}
                             onValueChange={(value) =>
                               handleInPurchaseCheckboxClick(
                                 item.purchaseShoeId,

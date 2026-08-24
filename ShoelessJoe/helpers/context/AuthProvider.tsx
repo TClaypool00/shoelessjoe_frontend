@@ -87,6 +87,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
       token,
       refreshToken,
       user,
+      isReady,
       login,
       logout,
       errors,
@@ -95,7 +96,7 @@ const AuthProvider: FC<Props> = ({ children }: Props) => {
       okMessage,
       setOkMessage,
     }),
-    [token, refreshToken, user, login, logout, errors, okMessage],
+    [token, refreshToken, user, isReady, login, logout, errors, okMessage],
   );
   return (
     <AuthContext.Provider value={value}>

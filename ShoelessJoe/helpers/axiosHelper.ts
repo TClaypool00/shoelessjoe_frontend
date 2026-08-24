@@ -8,6 +8,7 @@ const api = create({
   baseURL: CONFIG.API_BASE_URL,
   timeout: CONFIG.TIMEOUT,
 });
+let refreshPromise: Promise<RefreshTokenModel> | null = null;
 
 //#region Interceptors
 api.interceptors.request.use((config) => {
@@ -22,40 +23,54 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401 && !error.config._retry) {
-      error.config._retry = true;
-      let token: string = error.config.headers.Authorization;
-      token = token.substring(token.indexOf("Bearer ") + "Bearer ".length);
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      originalRequest.url !== "users/RefreshAccessToken"
+    ) {
+      originalRequest._retry = true;
+      const authorization = originalRequest.headers?.Authorization;
+      const token =
+        typeof authorization === "string" && authorization.startsWith("Bearer ")
+          ? authorization.substring("Bearer ".length)
+          : getItem("token");
 
       const model: RefreshTokenModel = {
         token: token,
         refreshToken: getItem("refreshToken"),
       };
       try {
-        const data = await api.post<RefreshTokenModel>(
-          "users/RefreshAccessToken",
-          model,
-        );
-        const accessToken = String(data.data.token);
+        refreshPromise ??= api
+          .post<RefreshTokenModel>("users/RefreshAccessToken", model)
+          .then((response) => response.data)
+          .finally(() => {
+            refreshPromise = null;
+          });
+
+        const data = await refreshPromise;
+        const accessToken = String(data.token);
         saveItem("token", accessToken);
 
         if (
-          data.data.refreshToken !== undefined &&
-          getItem("refreshToken") !== data.data.refreshToken
+          data.refreshToken !== undefined &&
+          getItem("refreshToken") !== data.refreshToken
         ) {
-          saveItem("refreshToken", String(data.data.refreshToken));
+          saveItem("refreshToken", String(data.refreshToken));
         }
 
-        error.config.headers.Authorization = `Bearer ${accessToken}`;
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
 
-        return api.request(error.config);
-      } catch (error: any) {
-        throw error;
+        return api.request(originalRequest);
+      } catch (refreshError) {
+        throw refreshError;
       }
-    } else if (error.response.data) {
+    } else if (error.response?.data) {
       throw error.response.data;
     } else {
-      throw new TypeError(error);
+      throw error instanceof Error ? error : new TypeError(String(error));
     }
   },
 );

@@ -5,6 +5,7 @@ interface UserContextType {
   user: AuthUserModel | null;
   token: string | null;
   refreshToken: string | null;
+  isReady: boolean;
   login: (model: UserModel) => void;
   logout: () => void;
   errors: string[] | null;

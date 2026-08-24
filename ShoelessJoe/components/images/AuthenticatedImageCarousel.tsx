@@ -89,7 +89,11 @@ const AuthenticatedImageCarousel = ({
           ref={imageListRef}
           data={files}
           renderItem={renderItem}
-          keyExtractor={(item) => String(item.fileId)}
+          keyExtractor={(item, index) =>
+            item.fileId != null
+              ? String(item.fileId)
+              : `${item.imageURL ?? "file"}-${index}`
+          }
           style={{ height: 190, width: carouselWidth }}
           contentContainerStyle={{ paddingHorizontal: 0 }}
           horizontal

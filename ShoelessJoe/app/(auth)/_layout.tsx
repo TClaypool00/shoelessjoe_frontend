@@ -9,8 +9,12 @@ import CreateScreen from "./shoes/create";
 import ShoeDetailsScreen from "./shoes/details";
 
 export default function AppLayout() {
-  const { token } = useAuth();
+  const { token, isReady } = useAuth();
   const Stack = createNativeStackNavigator<RootStackParamList>();
+
+  if (!isReady) {
+    return null;
+  }
 
   if (!token) {
     return <Redirect href="/register" />;
