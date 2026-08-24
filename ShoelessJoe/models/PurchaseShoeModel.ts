@@ -7,4 +7,5 @@ export interface PurchaseShoeModel extends BaseModel, MessageModel {
   purchaseId?: number;
   shoeId?: number;
   selected?: boolean;
+  inPurchase?: boolean;
 }

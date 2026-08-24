@@ -1,12 +1,13 @@
 import { getFileByUrl } from "@/services/FileService";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Image } from "react-native";
+import { ActivityIndicator, Image, ImageStyle, StyleProp } from "react-native";
 
 interface AuthenticatedImageProps {
   readonly imageUrl: string;
+  readonly style?: StyleProp<ImageStyle>;
 }
 
-const AuthenticatedImage = ({ imageUrl }: AuthenticatedImageProps) => {
+const AuthenticatedImage = ({ imageUrl, style }: AuthenticatedImageProps) => {
   const [uri, setUri] = useState<string>();
 
   useEffect(() => {
@@ -32,6 +33,8 @@ const AuthenticatedImage = ({ imageUrl }: AuthenticatedImageProps) => {
     return <ActivityIndicator />;
   }
 
-  return <Image source={{ uri }} style={{ height: 100, width: 100 }} />;
+  return (
+    <Image source={{ uri }} style={[{ height: 100, width: 100 }, style]} />
+  );
 };
 export default AuthenticatedImage;

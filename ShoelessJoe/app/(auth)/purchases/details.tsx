@@ -1,8 +1,526 @@
+import Button from "@/components/Button";
+import AuthenticatedImageCarousel from "@/components/images/AuthenticatedImageCarousel";
 import BasePage from "@/components/pages/BasePage";
-import React from "react";
+import { ThemedText } from "@/components/themed-text";
+import ThemedTextInput from "@/components/ThemedTextInput";
+import { getErrors } from "@/helpers/axiosHelper";
+import { useAuth } from "@/helpers/context/AuthProvider";
+import { isNativeFile } from "@/models/IFormFile";
+import { PurchaseMessage } from "@/models/PurchaseMessage";
+import { PurchaseModel } from "@/models/PurchaseModel";
+import { PurchaseDetailsScreenProps } from "@/models/TopTabParamList ";
+import {
+  createPurchaseMessageAsync,
+  deletePurchaseMessage,
+  getAllPurchaseMessages,
+  updatePurchaseMessage,
+} from "@/services/purchaseMessageService";
+import { getSingleAsync } from "@/services/purchaseService";
+import { updateInPurchase } from "@/services/purchaseShoeService";
+import { currentStyles } from "@/styles/styles";
+import { Checkbox } from "expo-checkbox";
+import * as ImagePicker from "expo-image-picker";
+import React, { useEffect, useState } from "react";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
+import {
+  Platform,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import values from "../../../app.json";
 
-const PurchaseDetailsScreen = () => {
-  return <BasePage header="Purchase Details"></BasePage>;
+const PurchaseDetailsScreen = ({
+  route,
+  navigation,
+}: Readonly<PurchaseDetailsScreenProps>) => {
+  //#region Essential variables
+  const { id } = route.params;
+  const { width } = useWindowDimensions();
+  const { setErrors, clearErrors, user } = useAuth();
+  const styles = currentStyles(width);
+  const colorScheme = useColorScheme();
+  //#endregion
+
+  //#region useState variables
+  const [purchase, setPurchase] = useState<PurchaseModel>({});
+  const [purchaseMessages, setPurchaseMessages] = useState<PurchaseMessage[]>(
+    [],
+  );
+  const [isEditable, setIsEditable] = useState(false);
+  const [isUpdatingInPurchase, setIsUpdatingInPurchase] = useState(false);
+  const [isSubmittingMessage, setIsSubmittingMessage] = useState(false);
+  const [editingMessageId, setEditingMessageId] = useState<number>();
+  const [editingMessageText, setEditingMessageText] = useState("");
+  const [isUpdatingMessage, setIsUpdatingMessage] = useState(false);
+  //#endregion
+
+  const {
+    control: messageControl,
+    handleSubmit: handleMessageSubmit,
+    reset: resetMessage,
+  } = useForm<PurchaseMessage>();
+  const {
+    fields: messageFiles,
+    append: appendMessageFile,
+    remove: removeMessageFile,
+  } = useFieldArray({ control: messageControl, name: "files" });
+
+  //#region Button Clicks
+  const isEditableOnClick = () => {
+    if (isEditable) {
+      setIsEditable(false);
+    } else {
+      setIsEditable(true);
+    }
+  };
+  //#endregion
+
+  //#region Message Clicks
+  const pickMessageFile = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: values.image.options.quality,
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    const selectedFile = result.assets[0];
+    const file =
+      Platform.OS === "web"
+        ? selectedFile.file
+        : ({
+            uri: selectedFile.uri,
+            name: selectedFile.fileName ?? `message-file-${Date.now()}`,
+            type: selectedFile.mimeType ?? "application/octet-stream",
+          } as any);
+
+    if (file) {
+      appendMessageFile({ file });
+    }
+  };
+
+  const submitMessage = async (message: PurchaseMessage) => {
+    clearErrors();
+
+    if (isSubmittingMessage) {
+      return;
+    }
+
+    if (!purchase.purchaseId) {
+      setErrors(["purchase id is required"]);
+      return;
+    }
+
+    setIsSubmittingMessage(true);
+    try {
+      const formData = new FormData();
+      formData.append("purchaseId", String(purchase.purchaseId));
+      formData.append("isActive", String(true));
+      formData.append("senderId", String(user?.userId));
+      formData.append("text", message.text?.trim() ?? "");
+
+      (message.files ?? []).forEach((messageFile, index) => {
+        if (!messageFile.file) {
+          return;
+        }
+
+        if (Platform.OS === "web" && !isNativeFile(messageFile.file)) {
+          formData.append(`files[${index}].file`, messageFile.file);
+        } else if (isNativeFile(messageFile.file)) {
+          formData.append(`files[${index}].file`, messageFile.file as any);
+        }
+      });
+
+      const createdMessage = await createPurchaseMessageAsync(formData);
+      setPurchaseMessages((currentMessages) => [
+        ...currentMessages,
+        createdMessage,
+      ]);
+      resetMessage();
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    } finally {
+      setIsSubmittingMessage(false);
+    }
+  };
+
+  const deleteMessage = async (message: PurchaseMessage) => {
+    if (!message.purchaseMessageId || message.senderId !== user?.userId) {
+      return;
+    }
+
+    try {
+      await deletePurchaseMessage(message.purchaseMessageId);
+      setPurchaseMessages((currentMessages) =>
+        currentMessages.filter(
+          (currentMessage) =>
+            currentMessage.purchaseMessageId !== message.purchaseMessageId,
+        ),
+      );
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    }
+  };
+
+  const startEditingMessage = (message: PurchaseMessage) => {
+    if (!message.purchaseMessageId || message.senderId !== user?.userId) {
+      return;
+    }
+
+    setEditingMessageId(message.purchaseMessageId);
+    setEditingMessageText(message.text ?? "");
+  };
+
+  const cancelEditingMessage = () => {
+    setEditingMessageId(undefined);
+    setEditingMessageText("");
+  };
+
+  const confirmEditingMessage = async (message: PurchaseMessage) => {
+    if (!message.purchaseMessageId || message.senderId !== user?.userId) {
+      return;
+    }
+
+    if (!editingMessageText.trim()) {
+      setErrors(["message text is required"]);
+      return;
+    }
+
+    setIsUpdatingMessage(true);
+    try {
+      const formData = new FormData();
+      formData.append("text", editingMessageText.trim());
+      const updatedMessage = await updatePurchaseMessage(
+        message.purchaseMessageId,
+        formData,
+      );
+
+      setPurchaseMessages((currentMessages) =>
+        currentMessages.map((currentMessage) =>
+          currentMessage.purchaseMessageId === message.purchaseMessageId
+            ? updatedMessage
+            : currentMessage,
+        ),
+      );
+      cancelEditingMessage();
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    } finally {
+      setIsUpdatingMessage(false);
+    }
+  };
+  //#endregion
+
+  //#region Checkbox Clicks
+  const handleInPurchaseCheckboxClick = async (
+    purchaseShoeId: number | undefined,
+    value: boolean,
+  ) => {
+    clearErrors();
+
+    if (!purchaseShoeId) {
+      setErrors(["purchase shoe id is required"]);
+      return;
+    }
+
+    setIsUpdatingInPurchase(true);
+    try {
+      await updateInPurchase(purchaseShoeId, { inPurchase: value });
+      setPurchase((currentPurchase) => ({
+        ...currentPurchase,
+        purchaseShoes: currentPurchase.purchaseShoes?.map((purchaseShoe) =>
+          purchaseShoe.purchaseShoeId === purchaseShoeId
+            ? { ...purchaseShoe, inPurchase: value }
+            : purchaseShoe,
+        ),
+      }));
+    } catch (error: any) {
+      setErrors(getErrors(error));
+    } finally {
+      setIsUpdatingInPurchase(false);
+    }
+  };
+  //#endregion
+
+  //#region useEffect
+  useEffect(() => {
+    if (!id) {
+      setErrors(["id is required"]);
+      navigation.navigate("index");
+
+      return;
+    }
+
+    const loadData = async () => {
+      clearErrors();
+
+      try {
+        const response = await getSingleAsync(id);
+        setPurchase(response);
+
+        const messagesResponse = await getAllPurchaseMessages({
+          purchaseId: response.purchaseId ?? id,
+        });
+        setPurchaseMessages(messagesResponse.viewModels ?? []);
+      } catch (error: any) {
+        if (error.statusCode !== values.httpErrors.notFound) {
+          setErrors(getErrors(error));
+        }
+      }
+    };
+
+    loadData();
+  }, [id, setErrors, navigation, clearErrors]);
+  //#endregion
+
+  return (
+    <BasePage>
+      <AuthenticatedImageCarousel files={purchase.files ?? []} />
+      {purchase.isSeller && (
+        <Button
+          buttonText={isEditable ? "Confirm" : "Edit"}
+          onPress={isEditableOnClick}
+          viewStyles={{ flex: 0, marginTop: 50 }}
+        />
+      )}
+
+      <View
+        style={[
+          styles.sideBySide,
+          {
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            marginTop: 100,
+          },
+        ]}
+      >
+        <View style={{ width: "50%", alignItems: "center" }}>
+          <View style={{ width: "80%" }}>
+            {purchase.purchaseShoes &&
+              purchase.purchaseShoes.length > 0 &&
+              purchase.purchaseShoes.map((item, i) => (
+                <React.Fragment key={item.purchaseShoeId}>
+                  <ThemedText>Shoes:</ThemedText>
+                  <ThemedText>{`Nickname: ${item.nickName}`}</ThemedText>
+                  {purchase.isSeller && (
+                    <>
+                      <View style={styles.sideBySide}>
+                        <ThemedText>Acitive?:</ThemedText>
+                        <Checkbox value={item.isActive} disabled />
+                      </View>
+
+                      {isEditable && (
+                        <View style={styles.sideBySide}>
+                          <ThemedText>In Purchase?:</ThemedText>
+                          <Checkbox
+                            value={item.inPurchase}
+                            disabled={!isEditable && isUpdatingInPurchase}
+                            onValueChange={(value) =>
+                              handleInPurchaseCheckboxClick(
+                                item.purchaseShoeId,
+                                value,
+                              )
+                            }
+                          />
+                        </View>
+                      )}
+                    </>
+                  )}
+                </React.Fragment>
+              ))}
+          </View>
+        </View>
+
+        {purchase.isSeller && (
+          <View style={{ width: "50%", alignItems: "center" }}>
+            <Button
+              buttonText="Confirm Sale"
+              onPress={() => {}}
+              viewStyles={{ flex: 0, width: "80%" }}
+            />
+          </View>
+        )}
+      </View>
+
+      <View style={{ marginTop: 40, width: "90%" }}>
+        {purchaseMessages.map((message) => {
+          const isBuyerMessage = message.senderId === purchase.buyerId;
+          const isOwnedMessage = message.senderId === user?.userId;
+          const buyerMessageColor =
+            colorScheme === "dark" ? "#164E63" : "#CFFAFE";
+          const sellerMessageColor =
+            colorScheme === "dark" ? "#365314" : "#ECFCCB";
+          const messageColor = isBuyerMessage
+            ? buyerMessageColor
+            : sellerMessageColor;
+
+          return (
+            <View
+              key={message.purchaseMessageId}
+              style={{
+                alignSelf: "center",
+                backgroundColor: messageColor,
+                borderRadius: 8,
+                marginBottom: 16,
+                padding: 12,
+                width: "100%",
+              }}
+            >
+              <View
+                style={{
+                  alignItems: "center",
+                  flexDirection: "row",
+                  justifyContent: "flex-end",
+                  paddingRight: 8,
+                }}
+              >
+                <ThemedText style={{ marginRight: 20 }}>
+                  {message.senderDisplayName}
+                </ThemedText>
+                {isOwnedMessage && (
+                  <Button
+                    buttonText="x"
+                    backgroundColor="red"
+                    buttonStyles={{
+                      height: 30,
+                      minWidth: 30,
+                      marginLeft: 12,
+                    }}
+                    onPress={() => deleteMessage(message)}
+                    viewStyles={{ flex: 0 }}
+                  />
+                )}
+              </View>
+              {editingMessageId === message.purchaseMessageId ? (
+                <ThemedTextInput
+                  placeHolderValue="Enter a message"
+                  value={editingMessageText}
+                  onChange={setEditingMessageText}
+                  styles={{ width: "100%" }}
+                />
+              ) : (
+                <ThemedText
+                  onPress={
+                    isOwnedMessage
+                      ? () => startEditingMessage(message)
+                      : undefined
+                  }
+                  style={{ alignSelf: "flex-start" }}
+                >
+                  {message.text}
+                </ThemedText>
+              )}
+              {message.files?.map((file, index) => (
+                <ThemedText
+                  key={`${file.fileId ?? file.imageURL ?? "file"}-${index}`}
+                  style={{ alignSelf: "flex-start" }}
+                >
+                  {file.description ?? file.imageURL ?? `File ${index + 1}`}
+                </ThemedText>
+              ))}
+              {isOwnedMessage &&
+                editingMessageId === message.purchaseMessageId && (
+                  <View
+                    style={{
+                      alignItems: "flex-end",
+                      flexDirection: "row",
+                      justifyContent: "flex-end",
+                      marginTop: 8,
+                      paddingRight: 8,
+                    }}
+                  >
+                    <Button
+                      buttonText={isUpdatingMessage ? "Updating..." : "Confirm"}
+                      onPress={() => confirmEditingMessage(message)}
+                      viewStyles={{ flex: 0, marginRight: 8, width: 96 }}
+                    />
+                    <Button
+                      buttonText="Cancel"
+                      onPress={cancelEditingMessage}
+                      viewStyles={{ flex: 0, width: 96 }}
+                    />
+                  </View>
+                )}
+            </View>
+          );
+        })}
+      </View>
+
+      <View
+        style={[
+          {
+            alignItems: "center",
+            flexDirection: "row",
+            justifyContent: "center",
+            marginTop: 24,
+            width: "90%",
+          },
+        ]}
+      >
+        <View style={{ width: "50%" }}>
+          <Controller
+            control={messageControl}
+            name="text"
+            rules={{ required: "Message text is required" }}
+            render={({ field: { onChange, onBlur, value } }) => (
+              <ThemedTextInput
+                placeHolderValue="Enter a message"
+                value={value}
+                onBlur={onBlur}
+                onChange={onChange}
+                styles={{ width: "100%" }}
+              />
+            )}
+          />
+        </View>
+
+        <View style={{ width: "25%" }}>
+          <Button
+            buttonText={
+              isSubmittingMessage ? "Submitting..." : "Submit Message"
+            }
+            onPress={handleMessageSubmit(submitMessage)}
+            viewStyles={{ flex: 0, width: "100%" }}
+          />
+        </View>
+        <View style={{ width: "25%" }}>
+          <Button
+            buttonText="Add File"
+            onPress={pickMessageFile}
+            viewStyles={{ flex: 0, width: "100%" }}
+          />
+        </View>
+      </View>
+      <View>
+        {messageFiles.map((messageFile, index) => (
+          <View
+            key={`${messageFile.file?.name ?? "file"}-${index}`}
+            style={{
+              alignItems: "center",
+              flexDirection: "row",
+              justifyContent: "flex-start",
+              marginTop: 12,
+            }}
+          >
+            <ThemedText>
+              {messageFile.file?.name ?? `File ${index + 1}`}
+            </ThemedText>
+            <Button
+              buttonText="x"
+              backgroundColor="red"
+              buttonStyles={{ height: 30 }}
+              onPress={() => removeMessageFile(index)}
+              viewStyles={{ flex: 0, marginLeft: 20 }}
+            />
+          </View>
+        ))}
+      </View>
+    </BasePage>
+  );
 };
 
 export default PurchaseDetailsScreen;

@@ -1,6 +1,7 @@
+import { BaseModel } from "./BaseModel";
 import { FileModel } from "./FileModel";
 
-export interface PurchaseMessage {
+export interface PurchaseMessage extends BaseModel {
   purchaseMessageId?: number;
   text?: string;
   purchaseId?: number;
