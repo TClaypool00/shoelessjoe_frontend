@@ -267,6 +267,8 @@ export const tabletStyles = StyleSheet.create({
     paddingHorizontal: 10,
     width: undefined,
     maxWidth: undefined,
+    position: "relative",
+    zIndex: 1,
   },
   navbar: {
     ...sidewaysPhoneStyles.navbar,
