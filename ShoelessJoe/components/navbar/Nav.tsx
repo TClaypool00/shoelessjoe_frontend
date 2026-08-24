@@ -4,9 +4,10 @@ import { RootStackParamList } from "@/models/TopTabParamList ";
 import { currentStyles } from "@/styles/styles";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Modal,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,6 +17,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import HamburgerMenu from "./HamburgerMenu";
 
+const shoeLinks = [
+  { label: "My Shoes", route: "shoes/index" as const },
+  { label: "Create Shoes", route: "shoes/create" as const },
+];
+const navLabels = {
+  home: "Home",
+  shoes: "Shoes",
+  logout: "Logout",
+} as const;
+
 const Nav = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -24,6 +35,27 @@ const Nav = () => {
   const [menuVisible, setMenuVisible] = useState(false);
   const { width } = useWindowDimensions();
   const styles = currentStyles(width);
+  const navRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || !isLargerThanTablet(width) || !shoesOpen) {
+      return;
+    }
+
+    const handleOutsidePress = (event: PointerEvent) => {
+      const navElement = navRef.current as unknown as {
+        contains?: (target: EventTarget | null) => boolean;
+      } | null;
+
+      if (!navElement?.contains?.(event.target)) {
+        setShoesOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePress);
+    return () =>
+      document.removeEventListener("pointerdown", handleOutsidePress);
+  }, [shoesOpen, width]);
 
   const toggleShoes = () => {
     if (shoesOpen) {
@@ -41,41 +73,58 @@ const Nav = () => {
     }
   };
 
+  const navigateHome = () => {
+    navigation.navigate("index");
+    setMenuVisible(false);
+  };
+  const navigateToShoe = (route: (typeof shoeLinks)[number]["route"]) => {
+    navigation.navigate(route);
+    setMenuVisible(false);
+  };
+
+  const renderDesktopShoeLinks = () =>
+    shoeLinks.map(({ label, route }) => (
+      <TouchableOpacity
+        key={route}
+        style={styles.dropdownItem}
+        onPress={() => navigateToShoe(route)}
+      >
+        <Text style={styles.dropdownItemText}>{label}</Text>
+      </TouchableOpacity>
+    ));
+
+  const renderMobileShoeLinks = () =>
+    shoeLinks.map(({ label, route }) => (
+      <TouchableOpacity key={route} onPress={() => navigateToShoe(route)}>
+        <Text style={[navStyles.menuItemText, navStyles.subMenuItemText]}>
+          {label}
+        </Text>
+      </TouchableOpacity>
+    ));
+
   if (isLargerThanTablet(width)) {
     return (
-      <View style={styles.safeArea}>
+      <View ref={navRef} style={styles.safeArea}>
         <View style={styles.navbar}>
           {/* Brand / Logo */}
-          <TouchableOpacity onPress={() => navigation.navigate("index")}>
+          <TouchableOpacity onPress={navigateHome}>
             <Text style={styles.brandText}>ShoelessJoe</Text>
           </TouchableOpacity>
 
           {/* Right-alignTouchableOpacityed Navigation Links */}
           <View style={styles.navLinks}>
             <TouchableOpacity style={styles.navButton} onPress={toggleShoes}>
-              <Text style={styles.linkText}>Shoes</Text>
+              <Text style={styles.linkText}>{navLabels.shoes}</Text>
             </TouchableOpacity>
 
             {shoesOpen && (
               <View style={styles.dropdownMenu}>
-                <TouchableOpacity
-                  style={styles.dropdownItem}
-                  onPress={() => navigation.navigate("shoes/index")}
-                >
-                  <Text style={styles.dropdownItemText}>My Shoes</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.dropdownItem}
-                  onPress={() => navigation.navigate("shoes/create")}
-                >
-                  <Text style={styles.dropdownItemText}>Create Shoes</Text>
-                </TouchableOpacity>
+                {renderDesktopShoeLinks()}
               </View>
             )}
 
             <TouchableOpacity style={styles.navButton} onPress={() => logout()}>
-              <Text style={styles.linkText}>Logout</Text>
+              <Text style={styles.linkText}>{navLabels.logout}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -105,13 +154,10 @@ const Nav = () => {
               <SafeAreaView>
                 <TouchableOpacity
                   style={[navStyles.menuItem, { flexDirection: "row" }]}
-                  onPress={() => {
-                    navigation.navigate("index");
-                    toggleMenu();
-                  }}
+                  onPress={navigateHome}
                 >
                   <Text style={[navStyles.menuItemText, { flex: 1 }]}>
-                    Home
+                    {navLabels.home}
                   </Text>
                   <TouchableOpacity onPress={toggleMenu}>
                     <Text style={[navStyles.menuItemText, { flex: 1 }]}>X</Text>
@@ -128,47 +174,13 @@ const Nav = () => {
                       shoesOpen ? { marginBottom: 15 } : null,
                     ]}
                   >
-                    Shoes
+                    {navLabels.shoes}
                   </Text>
-                  {shoesOpen && (
-                    <>
-                      <TouchableOpacity
-                        onPress={() => {
-                          navigation.navigate("shoes/index");
-                          toggleMenu();
-                        }}
-                      >
-                        <Text
-                          style={[
-                            navStyles.menuItemText,
-                            { flex: 1, paddingLeft: 30 },
-                          ]}
-                        >
-                          My Shoes
-                        </Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        onPress={() => {
-                          navigation.navigate("shoes/create");
-                          toggleMenu();
-                        }}
-                      >
-                        <Text
-                          style={[
-                            navStyles.menuItemText,
-                            { flex: 1, paddingLeft: 30 },
-                          ]}
-                        >
-                          Create Shoes
-                        </Text>
-                      </TouchableOpacity>
-                    </>
-                  )}
+                  {shoesOpen && renderMobileShoeLinks()}
                 </TouchableOpacity>
 
                 <TouchableOpacity style={navStyles.menuItem} onPress={logout}>
-                  <Text style={navStyles.menuItemText}>Logout</Text>
+                  <Text style={navStyles.menuItemText}>{navLabels.logout}</Text>
                 </TouchableOpacity>
               </SafeAreaView>
             </TouchableOpacity>
@@ -228,6 +240,10 @@ const navStyles = StyleSheet.create({
   menuItemText: {
     fontSize: 18,
     color: "#f0f0f0",
+  },
+  subMenuItemText: {
+    flex: 1,
+    paddingLeft: 30,
   },
   closeBtn: {
     marginTop: 40,
