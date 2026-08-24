@@ -376,44 +376,50 @@ const PurchaseDetailsScreen = ({
             <View
               key={message.purchaseMessageId}
               style={{
-                alignSelf: "center",
+                alignSelf: isBuyerMessage ? "flex-start" : "flex-end",
                 backgroundColor: messageColor,
                 borderRadius: 8,
-                marginBottom: 16,
-                padding: 12,
-                width: "100%",
+                marginBottom: 10,
+                padding: 8,
+                width: "75%",
               }}
             >
-              <View
-                style={{
-                  alignItems: "center",
-                  flexDirection: "row",
-                  justifyContent: "flex-end",
-                  paddingRight: 8,
-                }}
-              >
-                <ThemedText style={{ marginRight: 20 }}>
-                  {message.senderDisplayName}
-                </ThemedText>
-                {isOwnedMessage && (
-                  <Button
-                    buttonText="x"
-                    backgroundColor="red"
-                    buttonStyles={{
-                      height: 30,
-                      minWidth: 30,
-                      marginLeft: 12,
-                    }}
-                    onPress={() => deleteMessage(message)}
-                    viewStyles={{ flex: 0 }}
-                  />
-                )}
-              </View>
+              {editingMessageId !== message.purchaseMessageId && (
+                <View
+                  style={{
+                    alignItems: "center",
+                    flexDirection: "row",
+                    justifyContent: "flex-end",
+                    paddingRight: 4,
+                  }}
+                >
+                  <ThemedText
+                    style={{ fontSize: 14, lineHeight: 20, marginRight: 12 }}
+                  >
+                    {message.senderDisplayName}
+                  </ThemedText>
+                  {isOwnedMessage && (
+                    <Button
+                      buttonText="x"
+                      backgroundColor="red"
+                      buttonStyles={{
+                        height: 26,
+                        minWidth: 26,
+                        marginLeft: 8,
+                      }}
+                      onPress={() => deleteMessage(message)}
+                      viewStyles={{ flex: 0 }}
+                    />
+                  )}
+                </View>
+              )}
               {editingMessageId === message.purchaseMessageId ? (
                 <ThemedTextInput
                   placeHolderValue="Enter a message"
                   value={editingMessageText}
                   onChange={setEditingMessageText}
+                  backgroundColor={messageColor}
+                  borderColor="transparent"
                   styles={{ width: "100%" }}
                 />
               ) : (
@@ -423,19 +429,27 @@ const PurchaseDetailsScreen = ({
                       ? () => startEditingMessage(message)
                       : undefined
                   }
-                  style={{ alignSelf: "flex-start" }}
+                  style={{
+                    alignSelf: "flex-start",
+                    lineHeight: 20,
+                  }}
                 >
                   {message.text}
                 </ThemedText>
               )}
-              {message.files?.map((file, index) => (
-                <ThemedText
-                  key={`${file.fileId ?? file.imageURL ?? "file"}-${index}`}
-                  style={{ alignSelf: "flex-start" }}
-                >
-                  {file.description ?? file.imageURL ?? `File ${index + 1}`}
-                </ThemedText>
-              ))}
+              {editingMessageId !== message.purchaseMessageId &&
+                message.files?.map((file, index) => (
+                  <ThemedText
+                    key={`${file.fileId ?? file.imageURL ?? "file"}-${index}`}
+                    style={{
+                      alignSelf: "flex-start",
+                      fontSize: 14,
+                      lineHeight: 20,
+                    }}
+                  >
+                    {file.description ?? file.imageURL ?? `File ${index + 1}`}
+                  </ThemedText>
+                ))}
               {isOwnedMessage &&
                 editingMessageId === message.purchaseMessageId && (
                   <View
@@ -443,8 +457,8 @@ const PurchaseDetailsScreen = ({
                       alignItems: "flex-end",
                       flexDirection: "row",
                       justifyContent: "flex-end",
-                      marginTop: 8,
-                      paddingRight: 8,
+                      marginTop: 4,
+                      paddingRight: 4,
                     }}
                   >
                     <Button

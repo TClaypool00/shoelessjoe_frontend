@@ -1,6 +1,7 @@
 import { mobileStyles } from "@/styles/styles";
 import { Noop } from "react-hook-form";
 import {
+  ColorValue,
   InputModeOptions,
   StyleProp,
   TextInput,
@@ -13,6 +14,8 @@ interface ThemedTextInputProps extends InputModeProps {
   readonly value?: any;
   readonly onBlur?: Noop;
   readonly secureTextEntry?: boolean;
+  readonly backgroundColor?: ColorValue;
+  readonly borderColor?: ColorValue;
   readonly onChange?: (...event: any[]) => void;
 }
 
@@ -27,6 +30,8 @@ const ThemedTextInput = ({
   onBlur,
   onChange,
   secureTextEntry,
+  backgroundColor,
+  borderColor,
   inputMode = "text",
 }: ThemedTextInputProps) => {
   const isDarkMode: boolean = useColorScheme() === "dark";
@@ -46,7 +51,9 @@ const ThemedTextInput = ({
         styles,
         {
           color: isDarkMode ? "#FFFFFF" : "#000000",
-          backgroundColor: isDarkMode ? "#333333" : "#F0F0F0",
+          backgroundColor:
+            backgroundColor ?? (isDarkMode ? "#333333" : "#F0F0F0"),
+          borderColor,
         },
       ]}
     />
