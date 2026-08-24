@@ -2,17 +2,17 @@ import { getItem, removeItem, saveItem } from "@/helpers/axiosHelper";
 import { AuthUserModel } from "@/models/AuthUserModel";
 import { UserModel } from "@/models/UserModel";
 import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
+    DarkTheme,
+    DefaultTheme,
+    ThemeProvider,
 } from "@react-navigation/native";
 import {
-  FC,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
+    FC,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
 } from "react";
 import { useColorScheme } from "react-native";
 import values from "../../app.json";
