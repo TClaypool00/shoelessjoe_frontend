@@ -3,9 +3,6 @@ import api from "./axiosHelper";
 
 //#region Header Objects
 const JSONHeader = { "Content-Type": "application/json" };
-const multipartHeaders = {
-  "Content-Type": "multipart/form-data",
-};
 //#endregion
 
 //#region Methods
@@ -50,9 +47,7 @@ export const apiPostAsync = async <T, D>(
   let response: AxiosResponse<T, any>;
 
   if (hasPictures && hasPictures === true) {
-    response = await api.post<T>(url, data, {
-      headers: multipartHeaders,
-    });
+    response = await api.post<T>(url, data);
   } else {
     response = await api.post<T>(url, data, {
       headers: JSONHeader,
@@ -80,9 +75,7 @@ export const apiPutAsync = async <T, D>(
   let response: AxiosResponse<T, any>;
 
   if (hasPicture && hasPicture === true) {
-    response = await api.put<T>(url, data, {
-      headers: multipartHeaders,
-    });
+    response = await api.put<T>(url, data);
   } else {
     response = await api.put<T>(url, data, {
       headers: JSONHeader,

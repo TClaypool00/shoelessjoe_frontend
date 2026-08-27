@@ -52,12 +52,14 @@ const PurchaseDetailsScreen = ({
   const [isSubmittingMessage, setIsSubmittingMessage] = useState(false);
   const [editingMessageId, setEditingMessageId] = useState<number>();
   const [editingMessageText, setEditingMessageText] = useState("");
+  const [originalMessageText, setOriginalMessageText] = useState("");
   const [isUpdatingMessage, setIsUpdatingMessage] = useState(false);
   //#endregion
 
   const {
     control: messageControl,
     handleSubmit: handleMessageSubmit,
+    getValues: getMessageValues,
     reset: resetMessage,
   } = useForm<PurchaseMessage>();
   const {
@@ -116,23 +118,35 @@ const PurchaseDetailsScreen = ({
 
     setIsSubmittingMessage(true);
     try {
+      const messageFilesToSubmit = getMessageValues("files") ?? messageFiles;
       const formData = new FormData();
       formData.append("purchaseId", String(purchase.purchaseId));
       formData.append("isActive", String(true));
       formData.append("senderId", String(user?.userId));
       formData.append("text", message.text?.trim() ?? "");
 
-      (message.files ?? []).forEach((messageFile, index) => {
-        if (!messageFile.file) {
-          return;
-        }
+      if (messageFilesToSubmit.length && messageFilesToSubmit.length > 0) {
+        messageFilesToSubmit.forEach((file, index) => {
+          if (file.fileId && file.fileId > 0) {
+            formData.append(`files[${index}].fileId`, String(file.fileId));
+          }
+          formData.append(`files[${index}].isPrimaryPhoto`, String(false));
+          formData.append(`files[${index}].isActive`, String(true));
+          formData.append(`files[${index}].PurchaseMessageId`, String(0));
 
-        if (Platform.OS === "web" && !isNativeFile(messageFile.file)) {
-          formData.append(`files[${index}].file`, messageFile.file);
-        } else if (isNativeFile(messageFile.file)) {
-          formData.append(`files[${index}].file`, messageFile.file as any);
-        }
-      });
+          if (file.file) {
+            if (Platform.OS === "web" && file.file instanceof File) {
+              formData.append(`files[${index}].file`, file.file);
+            } else if (isNativeFile(file.file)) {
+              formData.append(`files[${index}].file`, {
+                uri: file.file.uri,
+                name: file.file.name,
+                type: file.file.type ?? "application/octet-stream",
+              } as any);
+            }
+          }
+        });
+      }
 
       const createdMessage = await createPurchaseMessageAsync(formData);
       setPurchaseMessages((currentMessages) => [
@@ -172,27 +186,39 @@ const PurchaseDetailsScreen = ({
 
     setEditingMessageId(message.purchaseMessageId);
     setEditingMessageText(message.text ?? "");
+    setOriginalMessageText(message.text ?? "");
   };
 
-  const cancelEditingMessage = () => {
+  const stopEditingMessage = () => {
     setEditingMessageId(undefined);
     setEditingMessageText("");
+    setOriginalMessageText("");
   };
 
-  const confirmEditingMessage = async (message: PurchaseMessage) => {
+  const updateMessageOnBlur = async (message: PurchaseMessage) => {
     if (!message.purchaseMessageId || message.senderId !== user?.userId) {
       return;
     }
 
-    if (!editingMessageText.trim()) {
+    const updatedText = editingMessageText.trim();
+    if (updatedText === originalMessageText.trim()) {
+      stopEditingMessage();
+      return;
+    }
+
+    if (!updatedText) {
       setErrors(["message text is required"]);
+      return;
+    }
+
+    if (isUpdatingMessage) {
       return;
     }
 
     setIsUpdatingMessage(true);
     try {
       const formData = new FormData();
-      formData.append("text", editingMessageText.trim());
+      formData.append("text", updatedText);
       const updatedMessage = await updatePurchaseMessage(
         message.purchaseMessageId,
         formData,
@@ -205,7 +231,7 @@ const PurchaseDetailsScreen = ({
             : currentMessage,
         ),
       );
-      cancelEditingMessage();
+      stopEditingMessage();
     } catch (error: any) {
       setErrors(getErrors(error));
     } finally {
@@ -268,7 +294,8 @@ const PurchaseDetailsScreen = ({
         setPurchase(response);
 
         const messagesResponse = await getAllPurchaseMessages({
-          purchaseId: response.purchaseId ?? id,
+          purchaseId: response.purchaseId,
+          isActive: true,
         });
         if (isActive) {
           setPurchaseMessages(messagesResponse.viewModels ?? []);
@@ -418,6 +445,7 @@ const PurchaseDetailsScreen = ({
                   placeHolderValue="Enter a message"
                   value={editingMessageText}
                   onChange={setEditingMessageText}
+                  onBlur={() => updateMessageOnBlur(message)}
                   backgroundColor={messageColor}
                   borderColor="transparent"
                   styles={{ width: "100%" }}
@@ -450,29 +478,6 @@ const PurchaseDetailsScreen = ({
                     {file.description ?? file.imageURL ?? `File ${index + 1}`}
                   </ThemedText>
                 ))}
-              {isOwnedMessage &&
-                editingMessageId === message.purchaseMessageId && (
-                  <View
-                    style={{
-                      alignItems: "flex-end",
-                      flexDirection: "row",
-                      justifyContent: "flex-end",
-                      marginTop: 4,
-                      paddingRight: 4,
-                    }}
-                  >
-                    <Button
-                      buttonText={isUpdatingMessage ? "Updating..." : "Confirm"}
-                      onPress={() => confirmEditingMessage(message)}
-                      viewStyles={{ flex: 0, marginRight: 8, width: 96 }}
-                    />
-                    <Button
-                      buttonText="Cancel"
-                      onPress={cancelEditingMessage}
-                      viewStyles={{ flex: 0, width: 96 }}
-                    />
-                  </View>
-                )}
             </View>
           );
         })}
