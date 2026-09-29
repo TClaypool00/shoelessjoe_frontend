@@ -1,6 +1,10 @@
 import { getErrors } from "@/helpers/axiosHelper";
 import { useAuth } from "@/helpers/context/AuthProvider";
-import { isLargerThanTablet, isMobile } from "@/helpers/demisionHelper";
+import {
+  isDesktop,
+  isLargerThanMobile,
+  isMobile,
+} from "@/helpers/demisionHelper";
 import { valueIsRequiredMessage } from "@/helpers/valueJSONHelper";
 import { FileModel } from "@/models/FileModel";
 import { FootOptionModel } from "@/models/FootOptionModel";
@@ -38,7 +42,15 @@ import {
   useForm,
   UseFormWatch,
 } from "react-hook-form";
-import { Platform, useWindowDimensions, View } from "react-native";
+import {
+  ColorSchemeName,
+  ColorValue,
+  Platform,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+  type DimensionValue,
+} from "react-native";
 import values from "../../app.json";
 import Button from "../Button";
 import ErrorMessage from "../ErrorMessage";
@@ -66,6 +78,10 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
   const { width } = useWindowDimensions();
   const { setErrors, clearErrors, setOkMessage, user } = useAuth();
   const styles = currentStyles(width);
+  const colorScheme = useColorScheme();
+  const surfaceColor = colorScheme === "dark" ? "#24333F" : "#FFFFFF";
+  const borderColor = colorScheme === "dark" ? "#40515D" : "#E2DDD4";
+  const mutedTextColor = colorScheme === "dark" ? "#AAB4BB" : "#66727D";
   const shoeCollection = shoe;
   const setShoeCollection = setShoe;
   const shoeCollectionId = shoeCollection?.shoeCollectionId;
@@ -203,6 +219,16 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
     values.defaultValues.string,
   );
   //#endregion
+
+  let fileCardWidth: DimensionValue;
+
+  if (isLargerThanMobile(width) && !isEditable) {
+    fileCardWidth = isDesktop(width) ? width * 0.3 : width * 0.45;
+  } else {
+    fileCardWidth = "100%";
+  }
+
+  let fileCardMaxWidth = isDesktop(width) && isEditable ? 400 : undefined;
 
   //#region useCallback functions
   const getActiveFootOptions = useCallback(async () => {
@@ -524,8 +550,15 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
           setNoModelsFoundMessage={setNoModelsFoundMessage}
         />
       </Modal>
+      <ThemedText
+        style={{ color: mutedTextColor, marginTop: 6, marginBottom: 25 }}
+      >
+        {isEditable
+          ? "Update the collection details and shoes below."
+          : "Browse the collection and available shoes."}
+      </ThemedText>
       {/* Parent Container */}
-      <View style={styles.pageContainer}>
+      <View style={[styles.pageContainer, { paddingBottom: 32 }]}>
         {/* 1st child container */}
         <View style={styles.centeredDivs}>
           {shoeCollection && (
@@ -544,247 +577,298 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                 <Button
                   buttonText={isEditable ? "Details" : "Edit"}
                   onPress={isEditableOnClick}
-                  viewStyles={{ flex: 0, marginTop: 50, width: width * 0.8 }}
+                  viewStyles={{ flex: 0, marginTop: 50, width: "40%" }}
                 />
               )}
             </View>
           )}
           <View
-            style={{
-              alignItems: "flex-start",
-              flexDirection: "row",
-              width: "100%",
-            }}
+            style={
+              purchases.length > 0 && !isEditable && isLargerThanMobile(width)
+                ? { flex: 1, flexDirection: "row" }
+                : undefined
+            }
           >
-            <View style={{ flex: 1 }}>
-              <ThemedText style={mobileStyles.text}>
-                {values.shoeCollection.fields.nickName}
-              </ThemedText>
-              {isEditable ? (
-                <>
-                  <Controller
-                    control={control}
-                    defaultValue={values.defaultValues.string}
-                    render={({ field: { onChange, onBlur, value } }) => (
-                      <ThemedTextInput
-                        placeHolderValue={values.shoeCollection.fields.nickName}
-                        onBlur={onBlur}
-                        value={value}
-                        onChange={onChange}
-                      />
-                    )}
-                    name="nickName"
-                    rules={{
-                      maxLength: values.dataValidation.maxLength,
-                    }}
-                  />
-                  {formErrors.nickName && (
-                    <ErrorMessage message={formErrors.nickName.message} />
-                  )}
-                </>
-              ) : (
-                <ThemedText style={mobileStyles.text}>
-                  {shoe?.nickName}
-                </ThemedText>
-              )}
-            </View>
-            {purchases.length > 0 &&
-              shoeCollection?.isEditable &&
-              !isEditable && (
-                <View
-                  style={{
-                    alignItems: "flex-end",
-                    flex: 1,
-                  }}
-                >
-                  <ThemedText style={{ textAlign: "right" }}>
-                    Purchases:
-                  </ThemedText>
-                  <View style={{ alignItems: "flex-end" }}>
-                    {purchases.map((purchase) => (
-                      <View
-                        key={purchase.purchaseId}
-                        style={{ alignItems: "flex-end", marginBottom: 12 }}
-                      >
-                        <ThemedText style={{ textAlign: "right" }}>
-                          {`Nickname: ${purchase.nickName ?? ""}`}
-                        </ThemedText>
-                        <ThemedText style={{ textAlign: "right" }}>
-                          {`Created: ${
-                            purchase.dateCreated
-                              ? new Date(
-                                  purchase.dateCreated,
-                                ).toLocaleDateString()
-                              : ""
-                          }`}
-                        </ThemedText>
-                        <ThemedText style={{ textAlign: "right" }}>
-                          {`Buyer: ${purchase.buyerDisplayName ?? ""}`}
-                        </ThemedText>
-                        <ThemedText
-                          onPress={() =>
-                            navigation.navigate("purchases/details", {
-                              id: purchase.purchaseId,
-                            })
-                          }
-                          style={{ textAlign: "right" }}
-                        >
-                          Click here for the details.
-                        </ThemedText>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              )}
-          </View>
-
-          <ThemedText style={mobileStyles.text}>
-            {values.shoeCollection.fields.manufacturer}
-            {isEditable && <RequiredStar />}
-          </ThemedText>
-          {isEditable ? (
-            <>
+            <View
+              style={
+                purchases.length > 0 && !isEditable && isLargerThanMobile(width)
+                  ? { flex: 1, height: "auto" }
+                  : undefined
+              }
+            >
               <View
-                style={[
-                  styles.sideBySide,
-                  isLargerThanTablet(width) ? { width: width } : undefined,
-                ]}
+                style={{
+                  alignItems: "flex-start",
+                  flexDirection: "row",
+                  gap: 18,
+                  marginBottom: 20,
+                  width: fileCardWidth,
+                  maxWidth: isDesktop(width) ? fileCardMaxWidth : undefined,
+                }}
               >
-                {noManufactersFoundMessage === values.defaultValues.string ? (
-                  <Controller
-                    control={control}
-                    defaultValue={undefined}
-                    name="manufacturerId"
-                    render={({ field: { onChange, value } }) => (
-                      <ThemedDropdown
-                        data={manufacterDropDown}
-                        value={value}
-                        onChange={(item: ManufacturerModel) => {
-                          onChange(item.manufacturerId);
-                          handelManufacterDropDownChange(item);
-                        }}
-                        labelField={values.manufacterer.fields.manufacturerName}
-                        valueField={values.manufacterer.fields.manufacturerId}
-                        dropDownStyles={styles.sideBySideChild}
-                      />
-                    )}
-                    rules={{
-                      required: valueIsRequiredMessage(
-                        values.shoeCollection.fields.manufacturer,
-                      ),
-                    }}
-                  />
-                ) : (
-                  <ThemedText style={mobileStyles.text}>
-                    {noManufactersFoundMessage}
+                <View style={{ flex: 1 }}>
+                  <ThemedText type="defaultSemiBold" style={mobileStyles.text}>
+                    {values.shoeCollection.fields.nickName}
                   </ThemedText>
+                  {isEditable ? (
+                    <>
+                      <Controller
+                        control={control}
+                        defaultValue={values.defaultValues.string}
+                        render={({ field: { onChange, onBlur, value } }) => (
+                          <ThemedTextInput
+                            placeHolderValue={
+                              values.shoeCollection.fields.nickName
+                            }
+                            onBlur={onBlur}
+                            value={value}
+                            onChange={onChange}
+                          />
+                        )}
+                        name="nickName"
+                        rules={{
+                          maxLength: values.dataValidation.maxLength,
+                        }}
+                      />
+                      {formErrors.nickName && (
+                        <ErrorMessage message={formErrors.nickName.message} />
+                      )}
+                    </>
+                  ) : (
+                    <ThemedText
+                      style={[mobileStyles.text, { color: mutedTextColor }]}
+                    >
+                      {shoe?.nickName}
+                    </ThemedText>
+                  )}
+                  <ThemedText
+                    type="defaultSemiBold"
+                    style={[mobileStyles.text, { marginTop: 14 }]}
+                  >
+                    {values.shoeCollection.fields.manufacturer}
+                    {isEditable && <RequiredStar />}
+                  </ThemedText>
+                  {isEditable ? (
+                    <>
+                      <View style={styles.sideBySide}>
+                        {noManufactersFoundMessage ===
+                        values.defaultValues.string ? (
+                          <Controller
+                            control={control}
+                            defaultValue={undefined}
+                            name="manufacturerId"
+                            render={({ field: { onChange, value } }) => (
+                              <ThemedDropdown
+                                data={manufacterDropDown}
+                                value={value}
+                                onChange={(item: ManufacturerModel) => {
+                                  onChange(item.manufacturerId);
+                                  handelManufacterDropDownChange(item);
+                                }}
+                                labelField={
+                                  values.manufacterer.fields.manufacturerName
+                                }
+                                valueField={
+                                  values.manufacterer.fields.manufacturerId
+                                }
+                                dropDownStyles={[
+                                  styles.sideBySideChild,
+                                  { height: 60 },
+                                ]}
+                              />
+                            )}
+                            rules={{
+                              required: valueIsRequiredMessage(
+                                values.shoeCollection.fields.manufacturer,
+                              ),
+                            }}
+                          />
+                        ) : (
+                          <ThemedText style={mobileStyles.text}>
+                            {noManufactersFoundMessage}
+                          </ThemedText>
+                        )}
+                        <Button
+                          buttonText={values.manufacterer.addText}
+                          onPress={() => setShowManufacterModal(true)}
+                          buttonStyles={[
+                            styles.alignLeft,
+                            styles.buttonSpaceLeft,
+                            styles.secondSideBySideChild,
+                          ]}
+                        />
+                      </View>
+                      {formErrors.manufacturerId && (
+                        <ErrorMessage
+                          message={formErrors.manufacturerId.message}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <ThemedText
+                      style={[mobileStyles.text, { color: mutedTextColor }]}
+                    >
+                      {shoe?.manufacturerName}
+                    </ThemedText>
+                  )}
+                  {!isEditable && (
+                    <>
+                      <ThemedText
+                        type="defaultSemiBold"
+                        style={[mobileStyles.text, { marginTop: 14 }]}
+                      >
+                        {values.shoeCollection.fields.model}
+                      </ThemedText>
+                      <ThemedText
+                        style={[mobileStyles.text, { color: mutedTextColor }]}
+                      >
+                        {shoe?.modelName}
+                      </ThemedText>
+                    </>
+                  )}
+                </View>
+                {!isLargerThanMobile(width) &&
+                  shoeCollection?.isEditable &&
+                  !isEditable && (
+                    <PurchasesComponent
+                      colorScheme={colorScheme}
+                      navigation={navigation}
+                      borderColor={borderColor}
+                      mutedTextColor={mutedTextColor}
+                      purchases={purchases}
+                      surfaceColor={surfaceColor}
+                    />
+                  )}
+              </View>
+
+              {!isEditable && (
+                <>
+                  {preparingToBuy && errors.purchaseShoes?.root && (
+                    <ErrorMessage
+                      styles={{ paddingBottom: 0, paddingTop: 20 }}
+                      message={errors.purchaseShoes.root.message}
+                    />
+                  )}
+                  <ShoeComponent
+                    shoesFields={shoesFields}
+                    width={width}
+                    control={control}
+                    purchaseShoeFields={purchaseShoeFields}
+                    isEditable={isEditable}
+                    preparingToBuy={preparingToBuy}
+                    removeShoe={removeShoe}
+                    formErrors={formErrors}
+                    footOptionsDropDown={footOptionsDropDown}
+                    shoe={shoeCollection}
+                    addShoeToPurchase={addShoeToPurchase}
+                    removeShoeFromPurchase={removeShoeFromPurchase}
+                    parentViewWidth={fileCardWidth}
+                    parentViewMaxWidth={fileCardMaxWidth}
+                  />
+                </>
+              )}
+
+              {!isEditable &&
+                (shoeCollection?.isEditable || !shoeCollection) && (
+                  <FileComponent
+                    appendFile={appendFile}
+                    files={files}
+                    removeFileModel={removeFileModel}
+                    control={control}
+                    width={width}
+                    watch={watch}
+                    formErrors={formErrors}
+                    pickImage={pickImage}
+                    shoe={shoeCollection}
+                    isEditable={isEditable}
+                    parentWidth={fileCardWidth}
+                    parentMaxView={fileCardMaxWidth}
+                  />
                 )}
-                <Button
-                  buttonText={values.manufacterer.addText}
-                  onPress={() => setShowManufacterModal(true)}
-                  buttonStyles={[styles.alignLeft, styles.sideBySideChild]}
-                />
-              </View>
-              {formErrors.manufacturerId && (
-                <ErrorMessage message={formErrors.manufacturerId.message} />
-              )}
-            </>
-          ) : (
-            <ThemedText style={mobileStyles.text}>
-              {shoe?.manufacturerName}
-            </ThemedText>
-          )}
 
-          {!isEditable && (
-            <>
-              <ThemedText style={mobileStyles.text}>
-                {values.shoeCollection.fields.model}
-              </ThemedText>
-              <ThemedText style={mobileStyles.text}>
-                {shoe?.modelName}
-              </ThemedText>
-            </>
-          )}
+              {!isEditable &&
+                !preparingToBuy &&
+                shoeCollection &&
+                !shoeCollection.isEditable &&
+                (shoeCollection.purchaseId ? (
+                  <ThemedText
+                    onPress={() =>
+                      navigation.navigate("purchases/details", {
+                        id: shoeCollection.purchaseId,
+                      })
+                    }
+                  >
+                    Click here to view purchase details
+                  </ThemedText>
+                ) : (
+                  <Button
+                    onPress={prepareToBuyShoes}
+                    buttonText="Buy Shoe(s)"
+                  />
+                ))}
 
-          {!isEditable && (
-            <>
-              {preparingToBuy && errors.purchaseShoes?.root && (
-                <ErrorMessage
-                  styles={{ paddingBottom: 0, paddingTop: 20 }}
-                  message={errors.purchaseShoes.root.message}
-                />
-              )}
-              <ShoeComponent
-                shoesFields={shoesFields}
-                width={width}
-                control={control}
-                purchaseShoeFields={purchaseShoeFields}
-                isEditable={isEditable}
-                preparingToBuy={preparingToBuy}
-                removeShoe={removeShoe}
-                formErrors={formErrors}
-                footOptionsDropDown={footOptionsDropDown}
-                shoe={shoeCollection}
-                addShoeToPurchase={addShoeToPurchase}
-                removeShoeFromPurchase={removeShoeFromPurchase}
-              />
-            </>
-          )}
+              {!isEditable &&
+                preparingToBuy &&
+                shoeCollection &&
+                !shoeCollection.isEditable && (
+                  <View style={styles.sideBySide}>
+                    <Button
+                      buttonStyles={[styles.sideBySideChild, { width: 100 }]}
+                      onPress={purchaseHandleSubmit(onPurchaseSubmit)}
+                      buttonText="Confirm"
+                    />
+                    <Button
+                      onPress={() => {
+                        setPreparingToBuy(false);
+                      }}
+                      buttonStyles={[styles.sideBySideChild, { width: 100 }]}
+                      buttonText="Cancel"
+                      backgroundColor="red"
+                    />
+                  </View>
+                )}
 
-          {!isMobile(width) &&
-            (shoeCollection?.isEditable || (!shoeCollection && isEditable)) && (
-              <FileComponent
-                appendFile={appendFile}
-                files={files}
-                removeFileModel={removeFileModel}
-                control={control}
-                width={width}
-                watch={watch}
-                formErrors={formErrors}
-                pickImage={pickImage}
-                shoe={shoeCollection}
-                isEditable={isEditable}
-              />
-            )}
+              {!isMobile(width) &&
+                isEditable &&
+                (shoeCollection?.isEditable || !shoeCollection) && (
+                  <FileComponent
+                    appendFile={appendFile}
+                    files={files}
+                    removeFileModel={removeFileModel}
+                    control={control}
+                    width={width}
+                    watch={watch}
+                    formErrors={formErrors}
+                    pickImage={pickImage}
+                    shoe={shoeCollection}
+                    isEditable={isEditable}
+                    parentWidth={fileCardWidth}
+                    parentMaxView={fileCardMaxWidth}
+                  />
+                )}
+            </View>
 
-          {!isEditable &&
-            !preparingToBuy &&
-            shoeCollection &&
-            !shoeCollection.isEditable &&
-            (shoeCollection.purchaseId ? (
-              <ThemedText
-                onPress={() =>
-                  navigation.navigate("purchases/details", {
-                    id: shoeCollection.purchaseId,
-                  })
-                }
-              >
-                Click here to view purchase details
-              </ThemedText>
-            ) : (
-              <Button onPress={prepareToBuyShoes} buttonText="Buy Shoe(s)" />
-            ))}
-
-          {!isEditable &&
-            preparingToBuy &&
-            shoeCollection &&
-            !shoeCollection.isEditable && (
-              <View style={styles.sideBySide}>
-                <Button
-                  buttonStyles={[styles.sideBySideChild, { width: 100 }]}
-                  onPress={purchaseHandleSubmit(onPurchaseSubmit)}
-                  buttonText="Confirm"
-                />
-                <Button
-                  onPress={() => {
-                    setPreparingToBuy(false);
-                  }}
-                  buttonStyles={[styles.sideBySideChild, { width: 100 }]}
-                  buttonText="Cancel"
-                  backgroundColor="red"
-                />
-              </View>
-            )}
+            <View
+              style={
+                purchases.length > 0 && !isEditable && isLargerThanMobile(width)
+                  ? { flex: 1, height: purchases.length * 170 }
+                  : undefined
+              }
+            >
+              {purchases.length > 0 &&
+                !isEditable &&
+                isLargerThanMobile(width) && (
+                  <PurchasesComponent
+                    borderColor={borderColor}
+                    purchases={purchases}
+                    colorScheme={colorScheme}
+                    surfaceColor={surfaceColor}
+                    mutedTextColor={mutedTextColor}
+                    navigation={navigation}
+                  />
+                )}
+            </View>
+          </View>
         </View>
 
         {/* 2nd child container */}
@@ -811,7 +895,10 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                           }}
                           labelField={values.model.fields.name}
                           valueField={values.model.fields.modelId}
-                          dropDownStyles={styles.secondSideBySideChild}
+                          dropDownStyles={[
+                            styles.sideBySideChild,
+                            { height: 60 },
+                          ]}
                         />
                       )}
                       rules={{
@@ -831,6 +918,7 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                     buttonStyles={[
                       styles.alignLeft,
                       styles.secondSideBySideChild,
+                      styles.buttonSpaceLeft,
                     ]}
                   />
                 </View>
@@ -864,26 +952,29 @@ const ShoeInfo = ({ shoe, setShoe }: ShoeInfoProps) => {
                   shoe={shoeCollection}
                   addShoeToPurchase={addShoeToPurchase}
                   removeShoeFromPurchase={removeShoeFromPurchase}
+                  parentViewWidth={fileCardWidth}
+                  parentViewMaxWidth={fileCardMaxWidth}
                 />
+
+                {isMobile(width) &&
+                  (shoeCollection?.isEditable || !shoeCollection) && (
+                    <FileComponent
+                      appendFile={appendFile}
+                      files={files}
+                      removeFileModel={removeFileModel}
+                      control={control}
+                      width={width}
+                      watch={watch}
+                      formErrors={formErrors}
+                      pickImage={pickImage}
+                      shoe={shoeCollection}
+                      isEditable={isEditable}
+                      parentWidth={fileCardWidth}
+                      parentMaxView={fileCardMaxWidth}
+                    />
+                  )}
               </>
             )}
-
-            {isMobile(width) &&
-              (shoeCollection?.isEditable ||
-                (!shoeCollection && isEditable)) && (
-                <FileComponent
-                  appendFile={appendFile}
-                  files={files}
-                  removeFileModel={removeFileModel}
-                  control={control}
-                  width={width}
-                  watch={watch}
-                  formErrors={formErrors}
-                  pickImage={pickImage}
-                  shoe={shoeCollection}
-                  isEditable={isEditable}
-                />
-              )}
 
             {isEditable && shoesFields.length > values.defaultValues.number && (
               <Button
@@ -913,6 +1004,8 @@ interface FileComponentProps {
   readonly formErrors: FieldErrors<ShoeCollectionModel>;
   readonly shoe?: ShoeCollectionModel;
   readonly isEditable: boolean;
+  readonly parentWidth: DimensionValue;
+  readonly parentMaxView: number | undefined;
 }
 
 function FileComponent({
@@ -926,14 +1019,31 @@ function FileComponent({
   formErrors,
   shoe,
   isEditable,
+  parentMaxView,
+  parentWidth,
 }: FileComponentProps) {
   const styles = currentStyles(width);
+  const colorScheme = useColorScheme();
+  const surfaceColor = colorScheme === "dark" ? "#24333F" : "#FFFFFF";
+  const borderColor = colorScheme === "dark" ? "#40515D" : "#E2DDD4";
+  const mutedTextColor = colorScheme === "dark" ? "#AAB4BB" : "#66727D";
 
   return (
-    <View>
+    <View
+      style={{
+        marginTop: 24,
+        width: parentWidth,
+        maxWidth: parentMaxView,
+      }}
+    >
       {isEditable && (
         <Button
-          buttonStyles={[styles.marginBottom, { marginTop: 50 }]}
+          buttonStyles={[
+            styles.marginBottom,
+            {
+              marginTop: 8,
+            },
+          ]}
           buttonText={values.file.addText}
           onPress={() =>
             appendFile({
@@ -943,86 +1053,128 @@ function FileComponent({
         />
       )}
 
-      {files.map((field, i) => (
-        <React.Fragment key={`${values.file.fields.file}${i + 1}`}>
-          {formErrors.files?.[i]?.file && (
-            <ErrorMessage message={formErrors.files[i]?.file.message} />
-          )}
+      {files.map((field, i) => {
+        return (
           <View
+            key={`${values.file.fields.file}${i + 1}`}
             style={[
-              desktopStyles.sideBySide,
-              !isMobile(width) ? { marginTop: 50 } : undefined,
+              {
+                backgroundColor: surfaceColor,
+                borderColor,
+                borderRadius: 8,
+                borderWidth: 1,
+                marginBottom: 16,
+                padding: 16,
+                width: parentWidth,
+                maxWidth: parentMaxView,
+              },
             ]}
           >
-            {isEditable && <MinusButton onPress={() => removeFileModel(i)} />}
-            <ThemedText
+            {formErrors.files?.[i]?.file && (
+              <ErrorMessage message={formErrors.files[i]?.file.message} />
+            )}
+            <View
               style={[
-                mobileStyles.h1,
-                isMobile(width) ? { marginLeft: 8 } : { width: 180 },
+                desktopStyles.sideBySide,
+                {
+                  alignItems: "center",
+                  borderBottomColor: borderColor,
+                  borderBottomWidth: 1,
+                  marginBottom: 14,
+                  paddingBottom: 12,
+                },
               ]}
             >
-              {watch(`files.${i}.file` as const)
-                ? `${values.file.buttons.chosen}`
-                : `${values.file.fields.file} ${i + 1}`}
-            </ThemedText>
-            {isEditable && !isMobile(width) && (
+              {isEditable && <MinusButton onPress={() => removeFileModel(i)} />}
+              <ThemedText
+                type="subtitle"
+                style={[
+                  {
+                    color: mutedTextColor,
+                    fontSize: 18,
+                    lineHeight: 24,
+                  },
+                  !isMobile(width) ? { width: 180 } : undefined,
+                  styles.buttonSpaceLeft,
+                ]}
+              >
+                {watch(`files.${i}.file` as const)
+                  ? `${values.file.buttons.chosen}`
+                  : `${values.file.fields.file} ${i + 1}`}
+              </ThemedText>
+              {isEditable && !isMobile(width) && (
+                <Button
+                  buttonText={
+                    watch(`files.${i}.file` as const)
+                      ? `${values.file.buttons.change}`
+                      : `${values.file.buttons.pick}`
+                  }
+                  buttonTextStyles={{ fontSize: 12 }}
+                  onPress={() => pickImage(i)}
+                  buttonStyles={{
+                    height: 40,
+                    marginBottom: 25,
+                    marginLeft: 10,
+                  }}
+                  viewStyles={{ alignItems: "flex-start" }}
+                />
+              )}
+            </View>
+            <Controller
+              control={control}
+              name={`files.${i}.file` as const}
+              rules={{
+                required: !shoe
+                  ? valueIsRequiredMessage(values.file.fields.file, i)
+                  : undefined,
+              }}
+              render={({ field: { value, onChange } }) => (
+                <Controller
+                  control={control}
+                  defaultValue={false}
+                  name={`files.${i}.isPrimaryPhoto` as const}
+                  render={({ field: { value, onChange } }) => (
+                    <View
+                      style={[
+                        desktopStyles.sideBySide,
+                        {
+                          alignItems: "center",
+                          justifyContent: "flex-start",
+                          marginBottom: 8,
+                        },
+                      ]}
+                    >
+                      <ThemedText
+                        style={[
+                          { color: mutedTextColor },
+                          styles.buttonSpaceRight,
+                        ]}
+                      >
+                        Primary Photo:
+                      </ThemedText>
+                      <Checkbox
+                        value={value}
+                        onValueChange={onChange}
+                        disabled={!isEditable}
+                      />
+                    </View>
+                  )}
+                />
+              )}
+            />
+            {isEditable && isMobile(width) && (
               <Button
                 buttonText={
                   watch(`files.${i}.file` as const)
                     ? `${values.file.buttons.change}`
                     : `${values.file.buttons.pick}`
                 }
-                buttonTextStyles={{ fontSize: 12 }}
                 onPress={() => pickImage(i)}
-                buttonStyles={{
-                  height: 40,
-                  marginBottom: 25,
-                  marginLeft: 10,
-                }}
-                viewStyles={{ alignItems: "flex-start" }}
               />
             )}
           </View>
-          <Controller
-            control={control}
-            name={`files.${i}.file` as const}
-            rules={{
-              required: !shoe
-                ? valueIsRequiredMessage(values.file.fields.file, i)
-                : undefined,
-            }}
-            render={({ field: { value, onChange } }) => (
-              <Controller
-                control={control}
-                defaultValue={false}
-                name={`files.${i}.isPrimaryPhoto` as const}
-                render={({ field: { value, onChange } }) => (
-                  <View style={desktopStyles.sideBySide}>
-                    <ThemedText style={{ marginRight: 8 }}>
-                      Primary Photo:
-                    </ThemedText>
-                    <Checkbox
-                      value={value}
-                      onValueChange={onChange}
-                      disabled={!isEditable}
-                    />
-                  </View>
-                )}
-              />
-            )}
-          />
-          {isEditable && isMobile(width) && (
-            <Button
-              buttonText={
-                watch(`files.${i}.file` as const)
-                  ? `${values.file.buttons.change}`
-                  : `${values.file.buttons.pick}`
-              }
-              onPress={() => pickImage(i)}
-            />
-          )}
-        </React.Fragment>
-      ))}
+        );
+      })}
     </View>
   );
 }
@@ -1044,6 +1196,8 @@ interface ShoeComponentProps {
   readonly footOptionsDropDown: FootOptionModel[];
   readonly addShoeToPurchase: (shoeId: number) => void;
   readonly removeShoeFromPurchase: (shoeId: number) => void;
+  readonly parentViewWidth: DimensionValue;
+  readonly parentViewMaxWidth: number | undefined;
 }
 
 function ShoeComponent({
@@ -1059,12 +1213,44 @@ function ShoeComponent({
   shoe,
   addShoeToPurchase,
   removeShoeFromPurchase,
+  parentViewWidth,
+  parentViewMaxWidth,
 }: ShoeComponentProps) {
   const styles = currentStyles(width);
+  const colorScheme = useColorScheme();
+  const surfaceColor = colorScheme === "dark" ? "#24333F" : "#FFFFFF";
+  const borderColor = colorScheme === "dark" ? "#40515D" : "#E2DDD4";
+  const mutedTextColor = colorScheme === "dark" ? "#AAB4BB" : "#66727D";
 
   return shoesFields.map((field, i) => (
-    <React.Fragment key={field.id}>
-      <View style={styles.sideBySide}>
+    <View
+      key={field.id}
+      style={[
+        {
+          backgroundColor: surfaceColor,
+          borderColor,
+          borderRadius: 8,
+          borderWidth: 1,
+          marginBottom: 16,
+          padding: 16,
+          width: parentViewWidth,
+          maxWidth: parentViewMaxWidth,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.sideBySide,
+          {
+            alignItems: "center",
+            borderBottomColor: borderColor,
+            borderBottomWidth: 1,
+            flexDirection: "row",
+            marginBottom: 14,
+            paddingBottom: 12,
+          },
+        ]}
+      >
         {preparingToBuy && (
           <Checkbox
             value={purchaseShoeFields.some(
@@ -1081,12 +1267,28 @@ function ShoeComponent({
           />
         )}
         <ThemedText
-          style={[mobileStyles.h1, { marginRight: 8 }]}
+          type="subtitle"
+          style={[
+            {
+              fontSize: 18,
+              lineHeight: 24,
+            },
+            styles.buttonSpaceRight,
+            styles.buttonSpaceLeft,
+          ]}
         >{`${values.shoeCollection.fields.shoe} ${i + 1}`}</ThemedText>
         {isEditable && <MinusButton onPress={() => removeShoe(i)} />}
       </View>
-      <View style={styles.sideBySide}>
-        <ThemedText style={[mobileStyles.text, styles.sideBySideChildText]}>
+      <View
+        style={[
+          { gap: 8 },
+          !isMobile(width) && isEditable && { flexDirection: "row" },
+        ]}
+      >
+        <ThemedText
+          type="defaultSemiBold"
+          style={[mobileStyles.text, isEditable && styles.sideBySideChildText]}
+        >
           {values.shoe.fields.nickName}
         </ThemedText>
         {isEditable ? (
@@ -1100,17 +1302,23 @@ function ShoeComponent({
                 onBlur={onBlur}
                 value={value}
                 onChange={onChange}
-                styles={styles.sideBySideChild}
+                styles={[
+                  styles.sideBySideChild,
+                  { height: 40 },
+                  isMobile(width) && { width: "100%" },
+                ]}
               />
             )}
           />
         ) : (
-          <>
-            <ThemedText>NickName</ThemedText>
-            <ThemedText>{shoe?.shoes[i].nickName}</ThemedText>
-          </>
+          <ThemedText style={[mobileStyles.text, { color: mutedTextColor }]}>
+            {shoe?.shoes[i].nickName || "Not provided"}
+          </ThemedText>
         )}
-        <ThemedText style={[mobileStyles.text, styles.sideBySideChildText]}>
+        <ThemedText
+          type="defaultSemiBold"
+          style={[mobileStyles.text, isEditable && styles.sideBySideChildText]}
+        >
           {values.shoe.fields.size}
           {isEditable && <RequiredStar />}
         </ThemedText>
@@ -1118,7 +1326,7 @@ function ShoeComponent({
           <>
             <Controller
               control={control}
-              defaultValue={values.defaultValues.number}
+              defaultValue={values.defaultValues.string}
               name={`shoes.${i}.size` as const}
               rules={{
                 required: valueIsRequiredMessage(values.shoe.fields.size),
@@ -1129,7 +1337,11 @@ function ShoeComponent({
                     placeHolderValue={values.shoe.fields.size}
                     onBlur={onBlur}
                     value={value}
-                    styles={styles.sideBySideChild}
+                    styles={[
+                      styles.sideBySideChild,
+                      { height: 40 },
+                      isMobile(width) && { width: "100%" },
+                    ]}
                     onChange={onChange}
                   />
                   <RequiredStar styles={styles.showOnlyOnPhones} />
@@ -1141,9 +1353,14 @@ function ShoeComponent({
             )}
           </>
         ) : (
-          <ThemedText>{shoe?.shoes[i].size}</ThemedText>
+          <ThemedText style={[{ color: mutedTextColor }, mobileStyles.text]}>
+            {shoe?.shoes[i].size}
+          </ThemedText>
         )}
-        <ThemedText style={[mobileStyles.text, styles.sideBySideChildText]}>
+        <ThemedText
+          type="defaultSemiBold"
+          style={[mobileStyles.text, isEditable && styles.sideBySideChildText]}
+        >
           {values.shoe.fields.footOption}
           {isEditable && <RequiredStar />}
         </ThemedText>
@@ -1166,7 +1383,11 @@ function ShoeComponent({
                     }}
                     valueField={values.footOption.fields.footOptionId}
                     labelField={values.footOption.fields.name}
-                    placeholder={values.footOption.dropDownPlaceholderValue}
+                    dropDownStyles={[
+                      styles.sideBySideChild,
+                      { height: 40 },
+                      isMobile(width) && { width: "100%" },
+                    ]}
                   />
                   <RequiredStar styles={styles.showOnlyOnPhones} />
                 </>
@@ -1179,11 +1400,112 @@ function ShoeComponent({
             )}
           </>
         ) : (
-          <ThemedText>{shoe?.shoes[i].foodOptionName}</ThemedText>
+          <ThemedText style={[{ color: mutedTextColor }, mobileStyles.text]}>
+            {shoe?.shoes[i].foodOptionName || "Not provided"}
+          </ThemedText>
         )}
       </View>
-    </React.Fragment>
+    </View>
   ));
+}
+
+interface PurchasesComponentProps {
+  readonly surfaceColor: ColorValue;
+  readonly borderColor: ColorValue;
+  readonly purchases: PurchaseModel[];
+  readonly mutedTextColor: ColorValue;
+  readonly colorScheme: ColorSchemeName;
+  readonly navigation: NativeStackNavigationProp<RootStackParamList>;
+}
+
+function PurchasesComponent({
+  surfaceColor,
+  borderColor,
+  purchases,
+  mutedTextColor,
+  colorScheme,
+  navigation,
+}: PurchasesComponentProps) {
+  return (
+    <View
+      style={{
+        alignItems: "flex-end",
+        backgroundColor: surfaceColor,
+        borderColor,
+        borderRadius: 8,
+        borderWidth: 1,
+        flex: 1,
+        padding: 16,
+      }}
+    >
+      <ThemedText type="defaultSemiBold" style={{ textAlign: "right" }}>
+        Purchases:
+      </ThemedText>
+      <View
+        style={{
+          alignItems: "flex-end",
+          marginTop: 8,
+        }}
+      >
+        {purchases.length > 0 &&
+          purchases.map((purchase) => (
+            <View
+              key={purchase.purchaseId}
+              style={{
+                alignItems: "flex-end",
+                borderBottomColor: borderColor,
+                borderBottomWidth: 1,
+                marginBottom: 10,
+                paddingBottom: 10,
+                width: "100%",
+              }}
+            >
+              <ThemedText
+                style={{
+                  color: mutedTextColor,
+                  textAlign: "right",
+                }}
+              >
+                {`Nickname: ${purchase.nickName ?? ""}`}
+              </ThemedText>
+              <ThemedText
+                style={{
+                  color: mutedTextColor,
+                  textAlign: "right",
+                }}
+              >
+                {`Created: ${
+                  purchase.dateCreated
+                    ? new Date(purchase.dateCreated).toLocaleDateString()
+                    : ""
+                }`}
+              </ThemedText>
+              <ThemedText
+                style={{
+                  color: mutedTextColor,
+                  textAlign: "right",
+                }}
+              >
+                {`Buyer: ${purchase.buyerDisplayName ?? ""}`}
+              </ThemedText>
+              <ThemedText
+                onPress={() =>
+                  navigation.navigate("purchases/details", {
+                    id: purchase.purchaseId,
+                  })
+                }
+                style={{
+                  color: colorScheme === "dark" ? "#F4A261" : "#D45D3F",
+                  textAlign: "right",
+                }}
+              >
+                Click here for the details.
+              </ThemedText>
+            </View>
+          ))}
+      </View>
+    </View>
+  );
 }
 
 export default ShoeInfo;

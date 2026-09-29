@@ -3,7 +3,7 @@ import { MessageModel } from "./MessageModel";
 
 interface ShoeModel extends BaseModel, MessageModel {
   readonly shoeId?: number;
-  readonly size?: number;
+  readonly size?: number | string;
   readonly nickName?: string;
   readonly footOptionId?: number;
   readonly foodOptionName?: string;

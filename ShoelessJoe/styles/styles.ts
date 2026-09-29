@@ -3,28 +3,27 @@ import values from "../app.json";
 
 export const mobileStyles = StyleSheet.create({
   button: {
-    backgroundColor: "#007AFF", // Button color
-    borderRadius: 8,
+    backgroundColor: "#D45D3F",
+    borderRadius: 6,
     alignItems: "center", // Center content horizontally
     justifyContent: "center", // Center content vertically
-    elevation: 3,
-    boxShadow: "0px 2px 3.84px rgba(0, 0, 0, 0.25)",
-    padding: 10,
+    elevation: 2,
+    boxShadow: "0px 2px 5px rgba(24, 35, 45, 0.16)",
+    paddingHorizontal: 18,
     maxWidth: 300,
     width: "100%",
-    height: 60,
+    height: 48,
   },
   input: {
-    height: 40,
+    height: 48,
     borderWidth: 1,
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 20,
+    paddingHorizontal: 14,
+    borderRadius: 6,
+    marginBottom: 12,
   },
   h1: {
-    textAlign: "center",
-    marginBottom: 20,
-    marginTop: 20,
+    marginBottom: 16,
+    marginTop: 12,
   },
   error: {
     color: "red",
@@ -34,7 +33,8 @@ export const mobileStyles = StyleSheet.create({
     marginHorizontal: 10,
   },
   cotainer: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
+    paddingBottom: 40,
   },
   pageContainer: {},
   centeredDivs: {},
@@ -85,30 +85,30 @@ export const mobileStyles = StyleSheet.create({
     height: "90%",
   },
   safeArea: {
-    backgroundColor: "#212529", // Bootstrap dark background color
+    backgroundColor: "#18232D",
     width: "100%",
     maxWidth: values.dimensions.tabletWidth,
   },
   navbar: {
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#212529",
+    backgroundColor: "#18232D",
   },
   brandText: {
-    color: "#fff",
-    fontSize: 20,
-    fontWeight: "bold",
+    color: "#F2EEE7",
+    fontSize: 19,
+    fontWeight: "700",
   },
   navLinks: {
     alignItems: "center",
   },
   navButton: {},
   linkText: {
-    color: "rgba(255, 255, 255, 0.55)", // Bootstrap dark nav link muted text color
+    color: "#D9E0E4",
     fontSize: 16,
   },
   dropdownMenu: {
-    borderRadius: 6,
+    borderRadius: 4,
     paddingVertical: 4,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
@@ -123,6 +123,8 @@ export const mobileStyles = StyleSheet.create({
   dropdownItemText: {
     color: "rgba(255, 255, 255, 0.55)", // Bootstrap dark nav link muted text color
   },
+  buttonSpaceLeft: {},
+  buttonSpaceRight: {},
 });
 
 export const sidewaysPhoneStyles = StyleSheet.create({
@@ -144,7 +146,12 @@ export const sidewaysPhoneStyles = StyleSheet.create({
   },
   sideBySideChild: {
     ...mobileStyles.sideBySideChild,
-    width: "50%",
+    flex: 1,
+    height: 150,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "40%",
+    paddingHorizontal: 20,
   },
   secondSideBySideChild: {
     ...mobileStyles.secondSideBySideChild,
@@ -152,7 +159,6 @@ export const sidewaysPhoneStyles = StyleSheet.create({
   },
   sideBySideChildText: {
     ...mobileStyles.sideBySideChildText,
-    display: "none",
   },
   alignLeft: {
     ...mobileStyles.alignLeft,
@@ -169,7 +175,6 @@ export const sidewaysPhoneStyles = StyleSheet.create({
   },
   showOnlyOnPhones: {
     ...mobileStyles.showOnlyOnPhones,
-    display: "flex",
   },
   modalContainer: {
     ...mobileStyles.modalContainer,
@@ -207,6 +212,14 @@ export const sidewaysPhoneStyles = StyleSheet.create({
   dropdownItemText: {
     ...mobileStyles.dropdownItemText,
   },
+  buttonSpaceLeft: {
+    ...mobileStyles.buttonSpaceLeft,
+    marginLeft: 8,
+  },
+  buttonSpaceRight: {
+    ...mobileStyles.buttonSpaceRight,
+    marginRight: 8,
+  },
 });
 
 export const tabletStyles = StyleSheet.create({
@@ -238,6 +251,7 @@ export const tabletStyles = StyleSheet.create({
   },
   sideBySideChildText: {
     ...sidewaysPhoneStyles.sideBySideChildText,
+    display: "none",
   },
   alignLeft: {
     ...sidewaysPhoneStyles.alignLeft,
@@ -255,6 +269,7 @@ export const tabletStyles = StyleSheet.create({
   },
   showOnlyOnPhones: {
     ...sidewaysPhoneStyles.showOnlyOnPhones,
+    display: "flex",
   },
   modalContainer: {
     ...sidewaysPhoneStyles.modalContainer,
@@ -315,12 +330,20 @@ export const tabletStyles = StyleSheet.create({
     ...sidewaysPhoneStyles.dropdownItemText,
     color: undefined,
   },
+  buttonSpaceLeft: {
+    ...sidewaysPhoneStyles.buttonSpaceLeft,
+  },
+  buttonSpaceRight: {
+    ...sidewaysPhoneStyles.buttonSpaceRight,
+  },
 });
 
 export const desktopStyles = StyleSheet.create({
   pageContainer: {
     ...tabletStyles.pageContainer,
-    paddingHorizontal: 150,
+    maxWidth: 900,
+    alignSelf: "center",
+    width: "100%",
   },
   dropDown: {
     ...tabletStyles.dropDown,
@@ -391,6 +414,12 @@ export const desktopStyles = StyleSheet.create({
   },
   dropdownItemText: {
     ...tabletStyles.dropdownItemText,
+  },
+  buttonSpaceLeft: {
+    ...tabletStyles.buttonSpaceLeft,
+  },
+  buttonSpaceRight: {
+    ...tabletStyles.buttonSpaceRight,
   },
 });
 

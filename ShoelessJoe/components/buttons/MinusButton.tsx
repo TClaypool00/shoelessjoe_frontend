@@ -8,7 +8,7 @@ interface MinusButonProps {
 }
 
 const MinusButton = ({ onPress, style }: MinusButonProps) => {
-  return <PlusButton onPress={onPress} color="red" text="-" style={style} />;
+  return <PlusButton onPress={onPress} color="red" text="-" style={[style]} />;
 };
 
 export default MinusButton;

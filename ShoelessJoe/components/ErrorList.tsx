@@ -1,28 +1,33 @@
 import { mobileStyles } from "@/styles/styles";
 import { BaseElementProps } from "@/types/BaseElementProps";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ThemedText } from "./themed-text";
-import ThemedView from "./ThemedView";
 
 function ErrorList({ errors }: BaseElementProps) {
-  if (errors && errors.length > 0) {
-    return (
-      <ThemedView style={styles.container}>
-        {errors.map((item) => (
-          <ThemedView key={item} style={styles.listItem}>
-            <ThemedText style={[styles.bullet, mobileStyles.error]}>
-              {"\u2022"}
-            </ThemedText>
-            <ThemedText style={[styles.text, mobileStyles.error]}>
-              {item}
-            </ThemedText>
-          </ThemedView>
-        ))}
-      </ThemedView>
-    );
+  if (errors) {
+    if (errors.length === 1) {
+      return (
+        <View style={styles.container}>
+          <ThemedText style={mobileStyles.error}>{errors[0]}</ThemedText>
+        </View>
+      );
+    } else if (errors.length > 0) {
+      return (
+        <View style={styles.container}>
+          {errors.map((item) => (
+            <View key={item} style={styles.listItem}>
+              <ThemedText style={[styles.bullet, mobileStyles.error]}>
+                {"\u2022"}
+              </ThemedText>
+              <ThemedText style={[styles.text, mobileStyles.error]}>
+                {item}
+              </ThemedText>
+            </View>
+          ))}
+        </View>
+      );
+    }
   }
-
-  return null;
 }
 
 const styles = StyleSheet.create({

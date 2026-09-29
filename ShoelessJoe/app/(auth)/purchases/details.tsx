@@ -5,6 +5,10 @@ import { ThemedText } from "@/components/themed-text";
 import ThemedTextInput from "@/components/ThemedTextInput";
 import { getErrors } from "@/helpers/axiosHelper";
 import { useAuth } from "@/helpers/context/AuthProvider";
+import {
+  isLargerThanMobile,
+  isLargerThanTablet,
+} from "@/helpers/demisionHelper";
 import { isNativeFile } from "@/models/IFormFile";
 import { PurchaseMessage } from "@/models/PurchaseMessage";
 import { PurchaseModel } from "@/models/PurchaseModel";
@@ -21,8 +25,15 @@ import { currentStyles } from "@/styles/styles";
 import { Checkbox } from "expo-checkbox";
 import * as ImagePicker from "expo-image-picker";
 import React, { useEffect, useState } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
 import {
+  Controller,
+  FieldArrayWithId,
+  useFieldArray,
+  UseFieldArrayRemove,
+  useForm,
+} from "react-hook-form";
+import {
+  ColorSchemeName,
   Platform,
   useColorScheme,
   useWindowDimensions,
@@ -40,6 +51,7 @@ const PurchaseDetailsScreen = ({
   const { setErrors, clearErrors, user } = useAuth();
   const styles = currentStyles(width);
   const colorScheme = useColorScheme();
+  const dividerColor = colorScheme === "dark" ? "#40515D" : "#E2DDD4";
   //#endregion
 
   //#region useState variables
@@ -62,6 +74,7 @@ const PurchaseDetailsScreen = ({
     getValues: getMessageValues,
     reset: resetMessage,
   } = useForm<PurchaseMessage>();
+
   const {
     fields: messageFiles,
     append: appendMessageFile,
@@ -287,6 +300,7 @@ const PurchaseDetailsScreen = ({
 
       try {
         const response = await getSingleAsync(id);
+        console.log(response);
         if (!isActive) {
           return;
         }
@@ -317,12 +331,25 @@ const PurchaseDetailsScreen = ({
 
   return (
     <BasePage>
+      <View style={{ marginBottom: 18, marginTop: 8 }}>
+        <ThemedText type="title" style={{ fontSize: 28, lineHeight: 34 }}>
+          Purchase details
+        </ThemedText>
+        <ThemedText
+          style={{
+            color: colorScheme === "dark" ? "#AAB4BB" : "#66727D",
+            marginTop: 6,
+          }}
+        >
+          Review the order and keep the conversation in one place.
+        </ThemedText>
+      </View>
       <AuthenticatedImageCarousel files={purchase.files ?? []} />
       {purchase.isSeller && (
         <Button
           buttonText={isEditable ? "Confirm" : "Edit"}
           onPress={isEditableOnClick}
-          viewStyles={{ flex: 0, marginTop: 50 }}
+          viewStyles={{ flex: 0, alignSelf: "flex-start", marginTop: 8 }}
         />
       )}
 
@@ -333,30 +360,76 @@ const PurchaseDetailsScreen = ({
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "flex-start",
-            marginTop: 100,
+            gap: 20,
+            marginTop: 28,
           },
         ]}
       >
-        <View style={{ width: "50%", alignItems: "center" }}>
-          <View style={{ width: "80%" }}>
+        <View
+          style={{
+            alignItems: "center",
+            width: "50%",
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colorScheme === "dark" ? "#24333F" : "#FFFFFF",
+              borderColor: colorScheme === "dark" ? "#40515D" : "#E2DDD4",
+              borderRadius: 8,
+              borderWidth: 1,
+              padding: 16,
+              width: "100%",
+            }}
+          >
+            <ThemedText
+              type="subtitle"
+              style={{ fontSize: 18, marginBottom: 10 }}
+            >
+              Items in this purchase
+            </ThemedText>
             {purchase.purchaseShoes &&
               purchase.purchaseShoes.length > 0 &&
               purchase.purchaseShoes.map((item, index) => (
                 <React.Fragment
                   key={item.purchaseShoeId ?? `purchase-shoe-${index}`}
                 >
-                  <ThemedText>Shoes:</ThemedText>
-                  <ThemedText>{`Nickname: ${item.nickName}`}</ThemedText>
+                  <View
+                    style={{
+                      borderTopColor: index ? dividerColor : "transparent",
+                      borderTopWidth: index ? 1 : 0,
+                      paddingTop: index ? 12 : 0,
+                    }}
+                  >
+                    <ThemedText type="defaultSemiBold">
+                      {item.nickName || `Shoe ${index + 1}`}
+                    </ThemedText>
+                  </View>
                   {purchase.isSeller && (
                     <>
                       <View style={styles.sideBySide}>
-                        <ThemedText>Acitive?:</ThemedText>
+                        <ThemedText
+                          style={{
+                            color:
+                              colorScheme === "dark" ? "#AAB4BB" : "#66727D",
+                            fontSize: 14,
+                          }}
+                        >
+                          Active
+                        </ThemedText>
                         <Checkbox value={item.isActive} disabled />
                       </View>
 
                       {isEditable && (
                         <View style={styles.sideBySide}>
-                          <ThemedText>In Purchase?:</ThemedText>
+                          <ThemedText
+                            style={{
+                              color:
+                                colorScheme === "dark" ? "#AAB4BB" : "#66727D",
+                              fontSize: 14,
+                            }}
+                          >
+                            Include in purchase
+                          </ThemedText>
                           <Checkbox
                             value={item.inPurchase}
                             disabled={isUpdatingInPurchase}
@@ -377,7 +450,12 @@ const PurchaseDetailsScreen = ({
         </View>
 
         {purchase.isSeller && (
-          <View style={{ width: "50%", alignItems: "center" }}>
+          <View
+            style={{
+              alignItems: "center",
+              width: "50%",
+            }}
+          >
             <Button
               buttonText="Confirm Sale"
               onPress={() => {}}
@@ -387,7 +465,13 @@ const PurchaseDetailsScreen = ({
         )}
       </View>
 
-      <View style={{ marginTop: 40, width: "90%" }}>
+      <View style={{ marginTop: 32, width: "100%" }}>
+        <ThemedText
+          type="subtitle"
+          style={{ fontSize: 20, marginBottom: 14, textAlign: "center" }}
+        >
+          Messages
+        </ThemedText>
         {purchaseMessages.map((message) => {
           const isBuyerMessage = message.senderId === purchase.buyerId;
           const isOwnedMessage = message.senderId === user?.userId;
@@ -405,10 +489,11 @@ const PurchaseDetailsScreen = ({
               style={{
                 alignSelf: isBuyerMessage ? "flex-start" : "flex-end",
                 backgroundColor: messageColor,
-                borderRadius: 8,
-                marginBottom: 10,
-                padding: 8,
-                width: "75%",
+                borderRadius: 10,
+                marginBottom: 12,
+                padding: 12,
+                width: "100%",
+                maxWidth: 600,
               }}
             >
               {editingMessageId !== message.purchaseMessageId && (
@@ -417,11 +502,11 @@ const PurchaseDetailsScreen = ({
                     alignItems: "center",
                     flexDirection: "row",
                     justifyContent: "flex-end",
-                    paddingRight: 4,
+                    paddingRight: 15,
                   }}
                 >
                   <ThemedText
-                    style={{ fontSize: 14, lineHeight: 20, marginRight: 12 }}
+                    style={{ fontSize: 14, lineHeight: 20, marginRight: 25 }}
                   >
                     {message.senderDisplayName}
                   </ThemedText>
@@ -484,17 +569,26 @@ const PurchaseDetailsScreen = ({
       </View>
 
       <View
-        style={[
-          {
-            alignItems: "center",
-            flexDirection: "row",
-            justifyContent: "center",
-            marginTop: 24,
-            width: "90%",
-          },
-        ]}
+        style={{
+          width: "100%",
+          marginTop: 20,
+        }}
       >
-        <View style={{ width: "50%" }}>
+        <Button
+          buttonText="Add File"
+          onPress={pickMessageFile}
+          buttonStyles={{ width: "100%", maxWidth: 200, minWidth: 200 }}
+          viewStyles={{
+            marginBottom: 20,
+            alignSelf: "flex-start",
+          }}
+        />
+        <View
+          style={[
+            { width: "100%", maxWidth: 1300 },
+            isLargerThanMobile(width) && { flexDirection: "row" },
+          ]}
+        >
           <Controller
             control={messageControl}
             name="text"
@@ -504,55 +598,121 @@ const PurchaseDetailsScreen = ({
                 placeHolderValue="Enter a message"
                 value={value}
                 onBlur={onBlur}
+                multiline={true}
                 onChange={onChange}
-                styles={{ width: "100%" }}
+                styles={[
+                  {
+                    width: "100%",
+                    height: "100%",
+                    minHeight: 150,
+                    marginBottom: 80,
+                    maxWidth: values.dimensions.sideways / 1.5,
+                  },
+                  isLargerThanMobile(width) && {
+                    flex: isLargerThanTablet(width) ? 1 : 0.9,
+                    justifyContent: "center",
+                    alignItems: "center",
+                  },
+                ]}
               />
             )}
           />
-        </View>
-
-        <View style={{ width: "25%" }}>
           <Button
-            buttonText={
-              isSubmittingMessage ? "Submitting..." : "Submit Message"
-            }
+            buttonText={isSubmittingMessage ? "Sending..." : "Submit Message"}
             onPress={handleMessageSubmit(submitMessage)}
-            viewStyles={{ flex: 0, width: "100%" }}
+            buttonStyles={[
+              {
+                width: "100%",
+                maxWidth: 100,
+                minWidth: 100,
+                height: 100,
+              },
+            ]}
+            viewStyles={
+              isLargerThanMobile(width) && {
+                flex: isLargerThanTablet(width) ? 1 : 0.9,
+                justifyContent: "center",
+                alignItems: "flex-start",
+              }
+            }
           />
-        </View>
-        <View style={{ width: "25%" }}>
-          <Button
-            buttonText="Add File"
-            onPress={pickMessageFile}
-            viewStyles={{ flex: 0, width: "100%" }}
-          />
-        </View>
-      </View>
-      <View>
-        {messageFiles.map((messageFile, index) => (
-          <View
-            key={`${messageFile.file?.name ?? "file"}-${index}`}
-            style={{
-              alignItems: "center",
-              flexDirection: "row",
-              justifyContent: "flex-start",
-              marginTop: 12,
-            }}
-          >
-            <ThemedText>
-              {messageFile.file?.name ?? `File ${index + 1}`}
-            </ThemedText>
-            <Button
-              buttonText="x"
-              backgroundColor="red"
-              buttonStyles={{ height: 30 }}
-              onPress={() => removeMessageFile(index)}
-              viewStyles={{ flex: 0, marginLeft: 20 }}
+          {isLargerThanMobile(width) && (
+            <PurchaseMessageFiles
+              messageFiles={messageFiles}
+              colorScheme={colorScheme}
+              dividerColor={dividerColor}
+              removeMessageFile={removeMessageFile}
+              width={width}
             />
-          </View>
-        ))}
+          )}
+        </View>
+        {!isLargerThanMobile(width) && (
+          <PurchaseMessageFiles
+            messageFiles={messageFiles}
+            colorScheme={colorScheme}
+            dividerColor={dividerColor}
+            removeMessageFile={removeMessageFile}
+            width={width}
+          />
+        )}
       </View>
     </BasePage>
+  );
+};
+
+type PurchaseMessageFilesProps = {
+  readonly messageFiles: FieldArrayWithId<PurchaseMessage, "files", "id">[];
+  readonly colorScheme: ColorSchemeName;
+  readonly dividerColor: "#40515D" | "#E2DDD4";
+  readonly removeMessageFile: UseFieldArrayRemove;
+  readonly width: number;
+};
+
+const PurchaseMessageFiles = ({
+  messageFiles,
+  colorScheme,
+  dividerColor,
+  removeMessageFile,
+  width,
+}: PurchaseMessageFilesProps) => {
+  return (
+    <View
+      style={{
+        marginTop: 90,
+        flex: isLargerThanTablet(width) ? 1 : undefined,
+      }}
+    >
+      {messageFiles.map((messageFile, index) => (
+        <View
+          key={`${messageFile.file?.name ?? "file"}-${index}`}
+          style={[
+            {
+              alignItems: "center",
+              backgroundColor: colorScheme === "dark" ? "#24333F" : "#FFFFFF",
+              borderColor: dividerColor,
+              borderRadius: 8,
+              borderWidth: 1,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              marginBottom: 10,
+              padding: 10,
+              width: "100%",
+            },
+          ]}
+        >
+          <ThemedText style={{ flex: 1, marginRight: 10 }}>
+            {messageFile.file?.name ?? `File ${index + 1}`}
+          </ThemedText>
+          <Button
+            buttonText="x"
+            backgroundColor="red"
+            buttonStyles={{ height: 30, minWidth: 30 }}
+            onPress={() => removeMessageFile(index)}
+            viewStyles={{ flex: 0, marginRight: 20 }}
+          />
+        </View>
+      ))}
+    </View>
   );
 };
 

@@ -39,9 +39,9 @@ const ThemedDropdown = ({
       value={value}
       onChange={onChange}
       style={[
-        dropDownStyles,
-        styles.dropDown,
         { backgroundColor: isDarkMode ? "#1A1A1A" : "#FFFFFF" },
+        styles.dropDown,
+        dropDownStyles,
       ]}
       containerStyle={{ backgroundColor: isDarkMode ? "#333" : "#FFF" }}
       itemTextStyle={{ color: isDarkMode ? "#FFF" : "#000" }}

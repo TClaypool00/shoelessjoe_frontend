@@ -1,10 +1,11 @@
 import { useAuth } from "@/helpers/context/AuthProvider";
 import { desktopStyles, mobileStyles } from "@/styles/styles";
 import {
-  ScrollView,
-  StyleProp,
-  View,
-  ViewStyle
+    ScrollView,
+    StyleProp,
+    useColorScheme,
+    View,
+    ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorList from "../ErrorList";
@@ -26,9 +27,14 @@ const BasePage = ({
   style,
 }: BasePageProps) => {
   const { errors, okMessage, token } = useAuth();
+  const isDarkMode = useColorScheme() === "dark";
 
   return (
-    <ScrollView style={style} ref={scrollViewRef}>
+    <ScrollView
+      style={[{ backgroundColor: isDarkMode ? "#18232D" : "#F6F4EF" }, style]}
+      contentContainerStyle={{ minHeight: "100%" }}
+      ref={scrollViewRef}
+    >
       {token && <Nav />}
       <SafeAreaView style={mobileStyles.cotainer}>
         <View style={desktopStyles.sideBySide}>

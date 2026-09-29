@@ -3,7 +3,6 @@ import BasePage from "@/components/pages/BasePage";
 import RequiredStar from "@/components/RequiredStar";
 import { ThemedText } from "@/components/themed-text";
 import ThemedTextInput from "@/components/ThemedTextInput";
-import ThemedView from "@/components/ThemedView";
 import { getErrors } from "@/helpers/axiosHelper";
 import { scrollTo } from "@/helpers/componentHelper";
 import { isMobile, isTablet } from "@/helpers/demisionHelper";
@@ -19,7 +18,12 @@ import { createAsync, loginAsync } from "@/services/UserService";
 import { currentStyles, mobileStyles } from "@/styles/styles";
 import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { ScrollView, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View
+} from "react-native";
 import values from "../../app.json";
 import Button from "../../components/Button";
 import { useAuth } from "../../helpers/context/AuthProvider";
@@ -95,8 +99,8 @@ const RegisterScreen = () => {
 
   return (
     <BasePage>
-      <ThemedView style={styles.pageContainer}>
-        <ThemedView
+      <View style={styles.pageContainer}>
+        <View
           style={
             isMobile(width)
               ? null
@@ -166,8 +170,8 @@ const RegisterScreen = () => {
             buttonStyles={[styles.button, { marginTop: 100 }]}
             onPress={handleLoginSubmit(onLoginSubmit)}
           />
-        </ThemedView>
-        <ThemedView
+        </View>
+        <View
           style={[
             registerStyles.registerContainer,
             isMobile(width)
@@ -356,8 +360,8 @@ const RegisterScreen = () => {
             buttonStyles={[styles.button, { marginTop: 100 }]}
             onPress={handleRegisterSubmit(onRegisterSubmit)}
           />
-        </ThemedView>
-      </ThemedView>
+        </View>
+      </View>
     </BasePage>
   );
 };

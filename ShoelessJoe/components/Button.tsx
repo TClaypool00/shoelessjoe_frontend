@@ -5,6 +5,7 @@ import {
   StyleProp,
   TextStyle,
   TouchableOpacity,
+  useColorScheme,
   useWindowDimensions,
   View,
   ViewStyle,
@@ -30,6 +31,7 @@ function Button({
 }: ButtonProps) {
   const { width } = useWindowDimensions();
   const styles = currentStyles(width);
+  const isDarkMode = useColorScheme() === "dark";
 
   return (
     <View
@@ -46,11 +48,24 @@ function Button({
         onPress={onPress}
         style={[
           styles.button,
+          {
+            backgroundColor:
+              backgroundColor ?? (isDarkMode ? "#e9a06f" : "#d45d3f"),
+          },
           buttonStyles,
-          { backgroundColor: backgroundColor },
         ]}
       >
-        <ThemedText style={buttonTextStyles}>{buttonText}</ThemedText>
+        <ThemedText
+          style={[
+            {
+              color: isDarkMode ? "#18232d" : "#ffffff",
+              fontWeight: "700",
+            },
+            buttonTextStyles,
+          ]}
+        >
+          {buttonText}
+        </ThemedText>
       </TouchableOpacity>
     </View>
   );

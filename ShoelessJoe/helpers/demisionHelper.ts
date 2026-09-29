@@ -18,3 +18,7 @@ export const isDesktop = (width: number) => {
 export const isLargerThanTablet = (width: number) => {
   return width >= values.dimensions.tabletWidth;
 };
+
+export const isLargerThanMobile = (width: number) => {
+  return width >= values.dimensions.sideways;
+};

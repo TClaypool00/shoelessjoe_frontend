@@ -5,18 +5,20 @@ import {
   InputModeOptions,
   StyleProp,
   TextInput,
-  useColorScheme,
+  TextStyle,
+  useColorScheme
 } from "react-native";
 
 interface ThemedTextInputProps extends InputModeProps {
   readonly placeHolderValue: string;
-  readonly styles?: StyleProp<any>;
+  readonly styles?: StyleProp<TextStyle>;
   readonly value?: any;
   readonly onBlur?: Noop;
   readonly secureTextEntry?: boolean;
   readonly backgroundColor?: ColorValue;
   readonly borderColor?: ColorValue;
   readonly onChange?: (...event: any[]) => void;
+  readonly multiline?: boolean;
 }
 
 interface InputModeProps {
@@ -33,6 +35,7 @@ const ThemedTextInput = ({
   backgroundColor,
   borderColor,
   inputMode = "text",
+  multiline,
 }: ThemedTextInputProps) => {
   const isDarkMode: boolean = useColorScheme() === "dark";
 
@@ -46,15 +49,18 @@ const ThemedTextInput = ({
       value={value}
       secureTextEntry={secureTextEntry}
       inputMode={inputMode}
+      multiline={multiline}
+      numberOfLines={multiline ? 3 : undefined}
       style={[
         mobileStyles.input,
-        styles,
         {
-          color: isDarkMode ? "#FFFFFF" : "#000000",
+          color: isDarkMode ? "#F2EEE7" : "#18232D",
           backgroundColor:
-            backgroundColor ?? (isDarkMode ? "#333333" : "#F0F0F0"),
-          borderColor,
+            backgroundColor ?? (isDarkMode ? "#24333F" : "#FFFFFF"),
+          borderColor: borderColor ?? (isDarkMode ? "#40515D" : "#D9D4CA"),
+          padding: 8,
         },
+        styles,
       ]}
     />
   );
