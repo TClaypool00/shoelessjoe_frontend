@@ -466,6 +466,8 @@ const PurchaseDetailsScreen = ({
       </View>
 
       <View style={{ marginTop: 32, width: "100%" }}>
+        {/* TODO: Add date created to messages  */}
+        {/* TODO: Add files to messages */}
         <ThemedText
           type="subtitle"
           style={{ fontSize: 20, marginBottom: 14, textAlign: "center" }}
@@ -583,6 +585,7 @@ const PurchaseDetailsScreen = ({
             alignSelf: "flex-start",
           }}
         />
+        {/* TODO: Clean up text box a little. Might be a little too big or text too small  */}
         <View
           style={[
             { width: "100%", maxWidth: 1300 },
